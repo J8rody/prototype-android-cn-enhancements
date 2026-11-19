@@ -1,0 +1,117 @@
+{
+  "repository": "J8rody/prototype-android-cn-enhancements",
+  "publication_date": "2026-11-20",
+  "scope": "source patches, build scripts, documentation and license notices only",
+  "checks": {
+    "all_files_utf8_text": true,
+    "blocked_binary_and_secret_extensions_absent": true,
+    "credential_marker_scan": "passed",
+    "patches_applied_to_clean_baselines": true,
+    "patched_file_hashes_match": true,
+    "python_syntax_files": 10,
+    "powershell_syntax_files": 2
+  },
+  "files": [
+    {
+      "path": ".gitignore",
+      "size": 263,
+      "sha256": "c1d9142e913ea5246cd7b64bf5fe79aad19baec4af1346e7eae7879d9b92d6ed"
+    },
+    {
+      "path": "AI_FRAME_GENERATION_WORKFLOW.md",
+      "size": 13572,
+      "sha256": "ad31972a090bc83ff6b48357da0e2d9528d07e0f6ee57353e73e99cb4176fea0"
+    },
+    {
+      "path": "build_bink_patch.ps1",
+      "size": 7492,
+      "sha256": "489c60a78f9c00f428d63050b5fd6a9ffd5f4cfcbdd264502f89e6419e583323"
+    },
+    {
+      "path": "build_proto_re_chinese.ps1",
+      "size": 14211,
+      "sha256": "4452b4e2e543c21b76476b2235dff2de9e34b976d14f216f5cf30082ea7a5c76"
+    },
+    {
+      "path": "BUILDING.md",
+      "size": 5013,
+      "sha256": "21bb6287ad5baf34e5aba0c0afd5c2bb2119fa56ee10cb6d96f1b46c2cae88c8"
+    },
+    {
+      "path": "dxvk-lsfg.patch",
+      "size": 924528,
+      "sha256": "d4427afd88d3d8ba996b400482dc7dc59165d8180dc554d5b896fe48531145cc"
+    },
+    {
+      "path": "LICENSE-DXVK-ZLIB.txt",
+      "size": 1074,
+      "sha256": "a5cb1a6ded7d2d7e92d550ba28edd21be2d1d4044662b399887351023e30ce64"
+    },
+    {
+      "path": "LICENSE-FFMPEG-LGPL-3.0.txt",
+      "size": 7651,
+      "sha256": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768"
+    },
+    {
+      "path": "LICENSE-GPL-3.0.txt",
+      "size": 35147,
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+    },
+    {
+      "path": "LICENSE-MPL-2.0.txt",
+      "size": 16725,
+      "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
+    },
+    {
+      "path": "LICENSE-SDL-ZLIB.txt",
+      "size": 884,
+      "sha256": "9b9e1764f06701bcf7ce21e942c682d5921ba0900c6fca760321b1c8837a9662"
+    },
+    {
+      "path": "LICENSE-VMA-MIT.txt",
+      "size": 1099,
+      "sha256": "52df2c03d6cfc9ffec13c9d3626c530fc9ce0cbe41d5ea3d10cd46edeb1aeb38"
+    },
+    {
+      "path": "LICENSE_NOTICE.md",
+      "size": 1111,
+      "sha256": "18220b42485482b7872e5f1fc53bf178620e3ac9fa63c6833d809a8fe6aec622"
+    },
+    {
+      "path": "localization-tools.patch",
+      "size": 64761,
+      "sha256": "6e3113697caa36ff76a6f5691c194234b2a563bb037226c2ba1d2ed73ebc6dbd"
+    },
+    {
+      "path": "prepare_workspace.py",
+      "size": 4183,
+      "sha256": "577c8dca014763e831bf811819093c730501fc58fa1ffc339a678a07099d34e8"
+    },
+    {
+      "path": "proto-re.patch",
+      "size": 96640,
+      "sha256": "910582a8f4add5aa0b28cd865c7c808ef70a0cb1c6fd13ea2def8eb60744c2f0"
+    },
+    {
+      "path": "README.md",
+      "size": 4089,
+      "sha256": "c90a761d463629669ab9e6a4dcf1627ae419339c363719f530343eb6ea307057"
+    },
+    {
+      "path": "SOURCE_PROVENANCE.json",
+      "size": 11242,
+      "sha256": "b66ffbbe7b95b0206fda29f6bd1163cfceb71c184cc53ca7f375567c223bfe91"
+    },
+    {
+      "path": "TESTING.md",
+      "size": 2212,
+      "sha256": "52b958efe1303f5cc2d2b1e0a1d403de7f309148966aa9b9eac0eb11e86d3e04"
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "size": 2983,
+      "sha256": "df559a22184c9181eeda115d9d958f425db0468bdd2b2992641732f6060a4714"
+    }
+  ],
+  "manifest_self_hash_excluded": true
+}
