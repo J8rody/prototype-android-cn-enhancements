@@ -1,21 +1,33 @@
-# Local inputs and build outputs; never publish these.
-workspace/
-private-game/
-local-signing/
-decoded/
-build/
+# Build inputs and outputs
+/build/
+/workspace/
+/private-game/
+/local-signing/
+/release-assets/
+/decoded/
 __pycache__/
 *.pyc
+*.class
+*.dex
 *.apk
 *.aab
 *.aar
 *.so
-*.dll
-*.exe
+*.o
+*.a
+*.zip
+# Private/proprietary inputs
 *.rcf
 *.p3d
 *.bik
+*.gfx
+*.dds
+*.dll
+*.exe
 *.dat
+/re/decomp/
+/ghidra/
+# Credentials and local evidence
 *.p12
 *.pfx
 *.jks
@@ -26,3 +38,6 @@ __pycache__/
 .env
 .env.*
 *.log
+*.dmp
+*.idsig
+local.properties

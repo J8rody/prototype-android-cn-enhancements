@@ -1,0 +1,141 @@
+{
+  "version_name": "0.67",
+  "version_code": 67,
+  "package_name": "com.protore.game",
+  "app_label": "虐杀原形",
+  "apk_sha256": "6d596fadb41213d0f47d430fac5582f905cc0c4e64dac1fab56193861e1d8b2a",
+  "apk_bytes": 63762813,
+  "signer_certificate_sha256": "3121933db036d4e706c9c9fefff48d0708c82ea8bd58167a1516e8a064384288",
+  "upstream_commit": "47bfe9be6064e8b311ac95a70d44e6260f13c0c1",
+  "comparison_upstream_tag": "v0.3.0",
+  "comparison_upstream_commit": "701bb1b7a92b758a8f4a7812cf60ba17eb9c4fde",
+  "rebased_on_v030": false,
+  "user_accepted_stage_release": true,
+  "acceptance_date": "2026-11-29",
+  "jvm_test_groups": 34,
+  "gear_name_assertions": 118,
+  "native_libraries": [
+    {
+      "path": "lib/arm64-v8a/libavcodec.so",
+      "bytes": 15474072,
+      "sha256": "c30c63856c18939d476b5bc3fcbc09e129a81bf477c2f8cd8c7bac4162901d10"
+    },
+    {
+      "path": "lib/arm64-v8a/libavformat.so",
+      "bytes": 2032256,
+      "sha256": "ee4737fc964e528a8d52b4e34ff2d46d1c0ae863fc5ea54085fb156ec4ef92e9"
+    },
+    {
+      "path": "lib/arm64-v8a/libavutil.so",
+      "bytes": 522912,
+      "sha256": "5e132ab4240dd9d5a1bca6dc1b5a00d6947d0894951043fa0147b24227f3cb64"
+    },
+    {
+      "path": "lib/arm64-v8a/libbink_patch_v80.so",
+      "bytes": 75056,
+      "sha256": "baa67506d8ce0eed5693b8edaa53e5994877bf6570e0a04c67f3de3e419a76fc"
+    },
+    {
+      "path": "lib/arm64-v8a/libbink_patch.so",
+      "bytes": 74168,
+      "sha256": "7eea0df1d0c7649cd981d30b06265c8116127dde49d32b0f791fd78cf24c7776"
+    },
+    {
+      "path": "lib/arm64-v8a/libc++_shared.so",
+      "bytes": 1794776,
+      "sha256": "f9992c4ba6b7c5a716e3a202fceb1ce029d6a2b0605838ac6b3219f489dd7970"
+    },
+    {
+      "path": "lib/arm64-v8a/libdxvk_d3d9.so",
+      "bytes": 5196880,
+      "sha256": "2ba72939f8cceb46b6cb0fd8e69d195459ba05c0f2d47eb32600d580bb00880e"
+    },
+    {
+      "path": "lib/arm64-v8a/libFAudio.so",
+      "bytes": 262832,
+      "sha256": "9602eadfcb69f6fdece8f5f50616f09df2623736aac47fd20e0fb44261167c81"
+    },
+    {
+      "path": "lib/arm64-v8a/libfile_redirect_hook.so",
+      "bytes": 4000,
+      "sha256": "0414888041397db1bb9e66f044e4cb6ca832166f0372f555df9cac15a62d37b7"
+    },
+    {
+      "path": "lib/arm64-v8a/libgsl_alloc_hook.so",
+      "bytes": 4312,
+      "sha256": "3da54315127611c357fe6143228c47d658fd27af3c875d607d5dc197d0ad1f97"
+    },
+    {
+      "path": "lib/arm64-v8a/libhook_impl.so",
+      "bytes": 272344,
+      "sha256": "84a50caa82d053203b3ea70f2e688a545ac62e021f8d240495f42cbc8a576d32"
+    },
+    {
+      "path": "lib/arm64-v8a/libmain_hook.so",
+      "bytes": 4216,
+      "sha256": "d7b75bfc9611cae2e9e0de6c1b84dfaff3d7d6430fd0e8055e68f657e0989fdd"
+    },
+    {
+      "path": "lib/arm64-v8a/libmain_v80.so",
+      "bytes": 71339936,
+      "sha256": "e65515d4e4b5c08adbb52169857ed0b91e14e95173396d1569308ffe83c3ff77"
+    },
+    {
+      "path": "lib/arm64-v8a/libmain.so",
+      "bytes": 71328096,
+      "sha256": "e4882052fd0ee1382ae285c7b6f9ebe8efaf8f2cf7a9b2fec4ffd294c7d78908"
+    },
+    {
+      "path": "lib/arm64-v8a/libSDL2.so",
+      "bytes": 1499256,
+      "sha256": "c6dcdc64632be711c54e27c2a1b82c75e08f8288d565cf4d2e5178bb403ced2d"
+    },
+    {
+      "path": "lib/arm64-v8a/libswresample.so",
+      "bytes": 76376,
+      "sha256": "542e5476e909f3f969bdb2403177f8a5e902da35a7e6c6f9b1873ddee6221be5"
+    },
+    {
+      "path": "lib/arm64-v8a/libswscale.so",
+      "bytes": 314736,
+      "sha256": "fc8a81dd8b1d7eeb5de69aa8b053684127eebe73171ae6561e82b6ec39f2c04d"
+    },
+    {
+      "path": "lib/arm64-v8a/libturnipprobe.so",
+      "bytes": 304072,
+      "sha256": "fb5b3fc6d34e579d9b30e1881197032c07feb7cb4936b58ba205779dca5fc0b9"
+    },
+    {
+      "path": "lib/arm64-v8a/libvulkan_freedreno_next.so",
+      "bytes": 14492208,
+      "sha256": "7d45cacd38a13cb8739d5f564fe5851b1f5e164f2ae10657213ac0ef1f425da7"
+    },
+    {
+      "path": "lib/arm64-v8a/libvulkan_freedreno.so",
+      "bytes": 14863704,
+      "sha256": "6d67e2518f456b51b27d8f0d9206036660739b2c961a97f68b1489b2f55fda9a"
+    },
+    {
+      "path": "lib/arm64-v8a/libtouch_mode.so",
+      "bytes": 281552,
+      "sha256": "ca505997eac4bd3e22bab6de89ba07ff0b88e5792382534b0018ca2886183cb7"
+    },
+    {
+      "path": "lib/arm64-v8a/libcheats.so",
+      "bytes": 397832,
+      "sha256": "1efa262b2464b4e39c6fbe72be5bf06f0fba7a1bb94d11d9b59bdfe8a4c33fcf"
+    },
+    {
+      "path": "lib/arm64-v8a/libgrab_prompt.so",
+      "bytes": 10112,
+      "sha256": "5610cd0dd48927fa929a025a8bc87d3771327e1f2dfbea9ae322c36760cc8009"
+    },
+    {
+      "path": "lib/arm64-v8a/libprotoarchive.so",
+      "bytes": 308496,
+      "sha256": "a98d19e20fcda33171985448795392e68e9cc87817efdbfb1dddcef1cdcb7046"
+    }
+  ],
+  "native_rebuild_scope": "Verified launcher rebuild uses the pinned v0.67 APK. A complete from-scratch native/game-engine rebuild is not claimed.",
+  "android_dialog_keyboard_verified_by_automated_test": false
+}

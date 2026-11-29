@@ -1,46 +1,21 @@
-# 来源、署名与第三方说明
+# 作者与第三方来源 / Attribution and third-party sources
 
-## proto-re — VinTeRuS
+| 组件 / Component | 来源 / Source |
+| --- | --- |
+| proto-re | https://github.com/VinTeRuS/proto-re — fixed commit 47bfe9be6064e8b311ac95a70d44e6260f13c0c1 |
+| DXVK | https://github.com/doitsujin/dxvk — v2.5.3, zlib; local Android baseline and delta recorded in SOURCE_PROVENANCE.json |
+| LSFG integration reference | https://github.com/GreenNaugahyde/ZeldaWWHDRecompAndroid — MPL-2.0 notices retained in corresponding files |
+| SDL2 | https://github.com/libsdl-org/SDL — 2.30.9, commit c98c4fbff6d8f3016a3ce6685bf8f43433c3efcc, zlib |
+| VMA | https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator — 3.5.0, MIT |
+| FAudio | https://github.com/FNA-XNA/FAudio — 25.10, ba876ce3be73eabd7094fa276a751ede8328b608; local pacing/latency patches |
+| FFmpegKit maintained | https://github.com/ffmpegkit-maintained/ffmpeg/releases/tag/v6.0.4-lts-android — notices copied from actual APK into licenses/ffmpegkit/ |
+| MTDataFilesProvider | https://github.com/L-JINBIN/MTDataFilesProvider — provider source and preserved secondary DEX integration; permission/source provenance limitations below |
+| libarchive / liblzma | 3.8.11 / 5.8.4 — BSD-family / 0BSD; full notices in android/third_party/archive-import-notices.txt |
 
-源仓库：https://github.com/VinTeRuS/proto-re
+源代码/Android 移植：VinTeRuS。项目整理、汉化补全、集成优化与测试：B站-风流倜傥你杰森。感谢原版 3DM 汉化工作；其游戏资源不随此源码包发布。
 
-基线：`47bfe9be6064e8b311ac95a70d44e6260f13c0c1`。
+Original Android port: VinTeRuS. Integration, Chinese localization work and testing: B站-风流倜傥你杰森. Credit is retained for the original 3DM translation; those game data files are excluded.
 
-原作者 README 要求分享移植版、发布构建或使用代码时注明作者并链接原仓库。本项目遵守该要求，保留原移植归属。所核对的基线根目录没有标准 LICENSE 文件；本仓库不替 VinTeRuS 重新许可其代码。`proto-re.patch` 包含对该基线的修改及新增测试。
+Prototype 游戏、素材与商标属于相应权利人；Lossless Scaling 属于相应权利人，不含其商业 DLL。各源码保留自身许可，见 licenses/ 和文件头。 / Game assets/trademarks and commercial Lossless Scaling remain with their respective owners; no commercial DLL is included. Individual component licenses apply.
 
-## LSFG 参考实现 — GreenNaugahyde / ZeldaWWHDRecompAndroid
-
-https://github.com/GreenNaugahyde/ZeldaWWHDRecompAndroid
-
-采用的参考文件为 `runtime/src/vk/lsfg.cpp` 与 `lsfg.h`，原文件散列记录在 `SOURCE_PROVENANCE.json`。它们被适配进 DXVK 并保留 MPL-2.0，文本见 `LICENSE-MPL-2.0.txt`；公开补丁包含这两个修改后文件的完整源码。此处没有包含 Zelda 游戏内容或其重编译代码。
-
-## DXVK
-
-https://github.com/doitsujin/dxvk — v2.5.3，zlib/libpng 许可证，见 `LICENSE-DXVK-ZLIB.txt`。补丁已明确标记为本地下游修改，不代表上游正式版本。
-
-## Vulkan Memory Allocator
-
-https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator — 3.5.0，MIT，见 `LICENSE-VMA-MIT.txt`。实际用于 LSFG 适配的单头文件包含在补丁中，并保留原声明。
-
-## FFmpeg 与 FFmpegKit maintained
-
-https://github.com/FFmpeg/FFmpeg/tree/n6.1.6
-
-https://github.com/ffmpegkit-maintained/ffmpeg/releases/tag/v6.0.4-lts-android
-
-源码补丁调用 FFmpeg 的 Bink/Bink audio 解码、缩放与重采样接口。测试构建使用的 free AAR 附带 LGPL-3.0；许可证见 `LICENSE-FFMPEG-LGPL-3.0.txt` 和其引用的 `LICENSE-GPL-3.0.txt`。该 AAR 包含其他库，分发二进制时须另外保留其完整声明并核对构建配置和对应源码。本仓库没有附带 FFmpeg 二进制，也不将指定一份源码 ZIP 当作完成全部二进制分发义务。
-
-## 其余本地构建依赖
-
-- SDL2 release-2.30.9：https://github.com/libsdl-org/SDL，zlib，见 `LICENSE-SDL-ZLIB.txt`。
-- FAudio：https://github.com/FNA-XNA/FAudio，使用前按所取版本保留其许可证。
-- Mesa/Turnip、libadrenotools、Vulkan 及平台头文件：由各自上游提供，本仓库未打包这些二进制。
-- 汉化字体扩展需要用户自行提供字体（原开发使用 Noto Sans SC）；字体文件没有随发布提供。
-
-## 游戏、3DM 汉化与 Lossless Scaling
-
-Prototype 的游戏内容、原始 DLL/EXE、资源和商标属于相应权利人；原始 PC 汉化基础工作归相应 3DM 汉化作者。本仓库不再分发这些资源。
-
-Lossless Scaling 为第三方商业软件。本仓库不含 `Lossless.dll`、其计算着色器或从中提取的网络数据。运行相关代码需要使用者自行提供自己的副本。
-
-项目组织、集成、补全和测试署名：B 站 UP 主【风流倜傥你杰森】；AI 为辅助开发工具，不替代上游作者署名。
+MT Provider 的 classes2.dex 沿用已有本地集成样本，SHA-256 来源记录见 android/THIRD_PARTY_NOTICES.md；不声称来自可复现的官方发布构建。现存资料未确定其重分发许可，完整 FFmpeg 对应源码材料也尚未全部核实。公开整理保留这些不确定性，不能把“已附声明”理解为所有授权或源码对应关系已解决。 / The existing MT secondary DEX originated in a local integration sample, not a verified reproducible official build. Its redistribution terms are not established in the available record, and complete FFmpeg corresponding-source provenance remains unverified. Included notices do not resolve those gaps.

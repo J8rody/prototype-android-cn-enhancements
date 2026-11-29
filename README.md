@@ -1,50 +1,66 @@
-# 虐杀原形 Android 中文增强与 Bink 修复
+# 虐杀原形 Android 中文增强版
 
-基于 [VinTeRuS/proto-re](https://github.com/VinTeRuS/proto-re) 的开发成果与源码补丁集合，由 **B 站 UP 主【风流倜傥你杰森】**组织汉化补全、插帧优化与真机测试，并使用 AI 辅助实现。
+[English](README.en.md) · [下载 v0.67](https://github.com/J8rody/prototype-android-cn-enhancements/releases/tag/v0.67) · [构建](BUILDING.md) · [测试](TESTING.md)
 
-**原始 Android 移植作者是 VinTeRuS。** 本项目保留并致谢原作者的工作，不将原移植、游戏或第三方算法称为本项目原创。
+**游戏文件必须通过合法来源自行获取。** 本项目不提供完整 PC 游戏、商业 Lossless Scaling 的 DLL 或签名私钥。启动器的中文界面不代表 APK 内含完整游戏汉化资源；游戏文本取决于你提供的游戏文件。
 
-## 本次公开内容
+这是基于 [VinTeRuS/proto-re](https://github.com/VinTeRuS/proto-re) 的 Android 中文启动器与触屏增强项目。当前阶段成果为 **v0.67**（versionCode 67），包含此前已确认的触控、启动管理、画面与性能、音频及作弊功能。本阶段最后两项改动为：**小齿轮的位置与大小可编辑，自定义组合键可命名**。
 
-- **Bink 音视频：**通过 FFmpeg 解码，并使用游戏原有的 RCF 文件回调读取影片；图像交给游戏渲染器，PCM 音频交给游戏提供的 BINKSND 缓冲回调。
-- **中文 Android 界面：**应用名称、设置、触屏控制及相关提示的中文修改。
-- **LSFG 接入与优化：**DXVK 呈现链路接入、设置、运行状态和错误处理；参考 [GreenNaugahyde/ZeldaWWHDRecompAndroid](https://github.com/GreenNaugahyde/ZeldaWWHDRecompAndroid)，相关文件保留 MPL-2.0。
-- **汉化工具：**字幕审计、资源重建、字体扩展与独立验证工具源码。完整游戏资源包、抽取的对白全集、译文缓存及模型文件不在本次发布中。
-- **可复核记录：**上游基线、逐文件散列、真实影片回归方法，以及给 AI 使用的帧生成工作流。
+源代码：VinTeRuS；优化：B站-风流倜傥你杰森。 [关于与支持](https://space.bilibili.com/1927576)
 
-这是面向开发者的源码补丁发布。仓库不提供可直接安装的 APK，也不附带游戏文件、原游戏 DLL/EXE、生成的游戏重编译代码、影片、商业 DLL 或签名私钥。
+## 与上游 v0.3.0 的关系
 
-## 文件入口
+本版沿用此前固定的上游提交 `47bfe9be6064e8b311ac95a70d44e6260f13c0c1`，**未将代码基线切换为上游 v0.3.0**。两边版本号独立，不能据此认为 0.67 是 0.3.0 的直接后续版本。
 
-| 文件 | 用途 |
+上游 [v0.3.0](https://github.com/VinTeRuS/proto-re/releases/tag/v0.3.0) 于 2026-11-26 发布，已提供 Bink 画面与声音、SD 卡指定目录支持、手柄震动初始化修复。这里的 Bink 工作是较早在本分支实现的独立集成，并非声称上游缺少这些功能。详细比较见 [功能与上游比较](docs/UPSTREAM_COMPARISON.md)。
+
+## 玩家可用功能
+
+| 分类 | 功能 |
 | --- | --- |
-| [proto-re.patch](proto-re.patch) | 中文界面、Bink 音视频实现、测试和 FFmpeg 构建开关 |
-| [dxvk-lsfg.patch](dxvk-lsfg.patch) | DXVK Android 适配与 LSFG 接入，包含实际采用的 VMA 头文件 |
-| [localization-tools.patch](localization-tools.patch) | 在本地工作目录创建汉化和验证工具 |
-| [prepare_workspace.py](prepare_workspace.py) | 校验基线、应用补丁并建立新的本地构建目录 |
-| [BUILDING.md](BUILDING.md) | 输入、构建路径、签名与依赖说明 |
-| [TESTING.md](TESTING.md) | 已验证范围和仍需测试的场景 |
-| [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) | 上游来源、署名与许可证范围 |
-| [SOURCE_PROVENANCE.json](SOURCE_PROVENANCE.json) | 来源及补丁前后的文件 SHA-256 |
+| 启动与文件管理 | 每次启动先显示管理页，可选择跳过；选择已有游戏目录；ZIP、7z、RAR 游戏包自动查找 Prototype 目录并导入；进度弹窗、已有文件保护与目录检查 |
+| 驱动与存档 | 导入自备图形驱动及 ZIP/7z/RAR 包，恢复系统驱动；存档导入、导出与 MT 文件访问支持 |
+| 触屏镜头 | 冲刺、锁定、抓取、特技、攻击、跳跃可按住滑动镜头；移动容差、指头归属与多指冲突处理；第三指在空白区域转镜头时优先接管 |
+| 触屏布局 | 自定义按钮位置和大小；原版 HUD 风格按钮、按下放大效果；小齿轮也可编辑；隐藏摇杆外观后仍可操作 |
+| 自定义按键 | 游戏常用键盘键与鼠标左右键；同时按下或顺序执行；游戏/菜单/始终显示范围；可命名、添加、删除，支持按住滑动镜头 |
+| 操作辅助 | 独立边缘冲刺键，50%～200% 阈值，震动开关、强度与预览；恢复视角键与自动恢复视角 |
+| 菜单与沉浸 | Android 返回手势映射 Esc；暂停菜单触屏点击和滚动；菜单、加载、Bink 与实时过场自动隐藏动作键；特定教程单独显示抓取/特技键 |
+| 界面 | 中文设置，手机和平板统一采用平板式标签与双列布局；触屏闲置 0～5 秒渐隐，包含齿轮及模式键，手柄输入不唤醒；可隐藏模式键、跳过开场 Logo |
+| 画面与音频 | LSFG 帧生成设置与自备 Lossless.dll 导入；伽马值 50～300；低延迟音频选项；雷达连同相邻状态 HUD 左上/右上选择 |
+| 作弊 | 独立标签页；持续补血式无敌、进化点数、解锁技能/事件/记忆之网、完成当前任务；时间倍率，独立移动、攻击、跳跃、蹬墙跳、滑翔、坠落参数；无限弹药、一击必杀、大招免蓝耗 |
 
-## 已验证情况
+**雷达位置设置会由启动器自动修改你所选游戏目录中的 `art.rcf`，不是只改变启动器叠加层。** 建议先备份原文件。作弊可能改变存档，请先备份存档。
 
-2026-11-19，在联想拯救者 Y700 四代（Snapdragon 8 Elite / Adreno 830）上，使用者已确认影片画面和声音均可正常播放。独立回归对一段真实 Bink 影片完成 1073 帧解码，并向模拟的游戏音频回调提交 6,881,280 字节非静音 PCM；另有应用实机日志验证原游戏回调收到音频数据。
+震动无效时，检查设备的“重定向振动”并尝试关闭。帧生成需要用户合法拥有并导入兼容的 Lossless.dll，实际性能和兼容性依设备及驱动而定。
 
-这些结果仅代表已测试设备和场景；完整流程、所有记忆之网影片、长时间音画同步及其他 GPU 仍需要回归。LSFG 的目标倍率不等于测得的屏幕帧率，也不保证所有设备达到 120 FPS。
+## 安装与使用
 
-## 使用前提
+1. 在 [Releases](https://github.com/J8rody/prototype-android-cn-enhancements/releases) 下载 `prototype-android-cn-v0.67.apk`。需要 ARM64 Android 设备及兼容的 Vulkan 1.3 驱动。
+2. 已安装本项目相同签名的版本时可覆盖安装；不同签名不能直接覆盖。不要为解决签名错误而直接卸载，先导出存档和必要数据。
+3. 打开管理页，选择已准备好的 Prototype 文件夹，或导入自己的 ZIP/7z/RAR 游戏压缩包。尽量使用简短、无中文的本地目录。
+4. 驱动可先用系统默认项，按设备实际兼容性选择自备驱动。文件检查通过后点击“启动游戏”。
+5. 右上角小齿轮打开设置，触控页可编辑布局。若选择跳过启动页，可从游戏内启动器设置返回管理页。
 
-请自行合法取得 PC 版游戏。启用 LSFG 时还需要自行购买 Lossless Scaling，并向应用提供自己的 `Lossless.dll`；本仓库不提供该文件或其提取资源。
+默认私有外部文件目录为 `Android/data/com.protore.game/files/`。游戏路径以管理页显示为准；存档根目录为其下 `native_c/Users/Player/Documents/`。可优先使用管理页的存档导入/导出，避免 Android 文件管理器的访问限制。
 
-本项目包含多种上游许可证，不能将整个仓库当作统一的 MIT/GPL 项目。详见 [LICENSE_NOTICE.md](LICENSE_NOTICE.md)。上游 proto-re 在本次基线中没有标准根目录 LICENSE；本仓库保留其署名与链接要求，没有替原作者授予其他权限。公开源码不代表取得游戏版权方的授权。
+## 已修复与已知限制
 
-## 致谢
+- 修复了此前 Bink 自然结束/跳过后的部分崩溃路径，并保留音视频播放与内存池相关修订。
+- 修正触控输入残留、多指镜头竞争、隐藏摇杆失效、设置拥挤、重复选项、导入后路径层级过深、重新检查跳回页顶等问题。
+- 加入启动失败恢复策略，处理部分设备旧失败标记与图形内存分配失败导致的再次启动黑屏；**不代表所有黑屏已解决**。
+- 部分红米设备的异常色彩可通过调整伽马值改善，用户反馈 150 有效；这不是所有天玑 GPU 的通用驱动修复。
+- 部分新 Adreno 设备仍有场景闪黑问题，尚未确认通用解决方案。Vulkan 1.1/1.2 设备不因本项目而获得完整支持。
+- 自动隐藏依据已实现的引擎状态与特定教程提示，并非任意场景都能识别；作弊也可能受剧情或关卡状态限制。
+- 已通过源码回归和打包检查，并得到维护者实际体验确认；未覆盖所有机型、驱动和任务流程。
 
-- **VinTeRuS：**Prototype Android 原生移植、重编译与兼容层。
-- **3DM 工作室：**既有 PC 汉化的基础工作；原汉化资源未随本仓库再分发。
-- **GreenNaugahyde / ZeldaWWHDRecompAndroid：**LSFG 接入参考实现。
-- **FFmpeg、DXVK、SDL2、FAudio、Vulkan Memory Allocator、Mesa/Turnip 及相关贡献者。**
-- **风流倜傥你杰森与参与测试的玩家、粉丝：**汉化补全、集成优化、AI 辅助开发与测试支持。
+## 开发者材料
 
-Prototype 的游戏内容和商标属于相应权利人。仓库与原作官方没有隶属关系。
+- [中文版构建与源码范围](BUILDING.md) / [English build guide](BUILDING.en.md)
+- [测试记录](TESTING.md) / [Testing](TESTING.en.md)
+- [双语版本说明](docs/RELEASE-v0.67.md)
+- [第三方来源](THIRD_PARTY_NOTICES.md) / [二进制材料状态](docs/BINARY_DISTRIBUTION.md)
+- [版本及原生库校验值](provenance/release-v0.67.json)
+
+`android/`、`src/`、`tools/`、`re/` 是本阶段维护源码；`patches/` 提供当前额外原生补丁。根目录旧 `proto-re.patch` 等材料仅为早期历史归档，**不要套用到当前源码或当作当前构建入口**。完整原生游戏引擎从零重建尚未由本次发布验证；已验证路线是在固定 v0.67 APK 上重编译启动器 Java，保留其原生载荷。
+
+原项目和各依赖保留各自许可及署名，不得将本仓库所有内容视作一个统一的新许可。详见 [LICENSE_NOTICE.md](LICENSE_NOTICE.md)。

@@ -1,0 +1,1530 @@
+diff --git a/tools/audit_resources.py b/tools/audit_resources.py
+new file mode 100644
+--- /dev/null
++++ b/tools/audit_resources.py
+@@ -0,0 +1,237 @@
++"""Read-only game resource audit. Only writes analysis outputs below --out."""
++from __future__ import annotations
++
++import argparse
++import collections
++import hashlib
++import json
++import re
++import struct
++import zlib
++from dataclasses import dataclass
++import os
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[1]
++
++
++def u32(data: bytes, off: int) -> int:
++    return struct.unpack_from('<I', data, off)[0]
++
++
++@dataclass
++class Entry:
++    name: str
++    key: int
++    offset: int
++    size: int
++    table_offset: int
++
++
++class Archive:
++    def __init__(self, path: Path):
++        self.path = path
++        with path.open('rb') as f:
++            header = f.read(60)
++            if not header.startswith(b'ATG CORE CEMENT LIBRARY\0'):
++                raise ValueError(f'Unrecognized RCF: {path}')
++            start, _, name_offset, name_size, _, count = struct.unpack_from('<6I', header, 36)
++            f.seek(start)
++            raw_entries = [(*struct.unpack('<3I', f.read(12)), start + i * 12) for i in range(count)]
++            f.seek(name_offset)
++            names_data = f.read(name_size)
++        names = []
++        q = 8
++        for _ in range(count):
++            length = u32(names_data, q + 12)
++            if not 1 <= length <= 1024:
++                raise ValueError(f'Invalid name length at {q}')
++            name = names_data[q + 16:q + 15 + length].decode('ascii')
++            if len(name) != length - 1 or '\x00' in name:
++                raise ValueError('Invalid archive name')
++            names.append(name.replace('\\', '/').lstrip('/'))
++            q += 19 + length
++        if q != name_size:
++            raise ValueError(f'Name table length mismatch: {q} != {name_size}')
++        # Translated archives can relocate members, so physical order is unsafe.
++        # The archive hash folds EVERY byte below ASCII 'a' by adding 32.
++        lookup = {r[0]: r for r in raw_entries}
++        if len(lookup) != count:
++            raise ValueError('Duplicate archive hashes')
++        self.entries = []
++        for name in names:
++            key = archive_hash(name)
++            if key not in lookup:
++                raise ValueError(f'Unmatched archive name: {name}')
++            key, offset, size, at = lookup[key]
++            self.entries.append(Entry(name, key, offset, size, at))
++        total = path.stat().st_size
++        for e in self.entries:
++            if not 0 <= e.offset <= e.offset + e.size <= total:
++                raise ValueError(f'RCF entry out of bounds: {e.name}')
++
++    def read(self, entry: Entry, limit: int | None = None) -> bytes:
++        with self.path.open('rb') as f:
++            f.seek(entry.offset)
++            return f.read(entry.size if limit is None else min(entry.size, limit))
++
++
++def archive_hash(name: str) -> int:
++    h = 0
++    for b in name.replace('/', '\\').lstrip('\\').encode('ascii'):
++        h = (h * 31 + b + (32 if b < 97 else 0)) & 0xffffffff
++    return h
++
++
++def decompress(data: bytes) -> bytes:
++    if data.startswith(b'RZ\x00\x00'):
++        decoded = zlib.decompress(data[16:])
++        if len(decoded) != u32(data, 8):
++            raise ValueError('RZ decompressed size mismatch')
++        return decoded
++    return data
++
++
++def chunks(data: bytes, start=12, end=None):
++    end = len(data) if end is None else end
++    off = start
++    while off < end:
++        cid, size, total = struct.unpack_from('<3I', data, off)
++        if not 12 <= size <= total or off + total > end:
++            raise ValueError(f'Invalid chunk at {off:#x}: {cid:#x}, {size}, {total}, end={end}')
++        yield off, cid, size, total
++        off += total
++    if off != end:
++        raise ValueError('Chunk end mismatch')
++
++
++def decode_text(raw: bytes):
++    for enc in ('utf-8', 'gb18030'):
++        try:
++            return raw.decode(enc).rstrip('\0'), enc
++        except UnicodeDecodeError:
++            pass
++    return raw.decode('utf-8', errors='replace').rstrip('\0'), 'invalid'
++
++
++def parse_bibles(data: bytes):
++    if not data.startswith(b'P3D\xff'):
++        return []
++    result = []
++    for off, cid, size, total in chunks(data):
++        if cid != 0x18202:
++            continue
++        p = off + 12
++        nl = data[p]
++        lang = data[p + 1:p + 1 + nl].rstrip(b'\0').decode('ascii')
++        p += 1 + nl + 4
++        n = u32(data, p)
++        p += 4
++        keys = []
++        for _ in range(n):
++            length = data[p]
++            keys.append(data[p + 1:p + 1 + length].rstrip(b'\0').decode('ascii'))
++            p += 1 + length
++        offsets = struct.unpack_from(f'<{n}I', data, p)
++        p += n * 8
++        child_id, child_size, child_total = struct.unpack_from('<3I', data, p)
++        p += 12
++        p += 1 + data[p] + 4
++        blob_length = u32(data, p)
++        p += 4
++        if p + blob_length != off + total:
++            raise ValueError('Bible string blob length mismatch')
++        for i, (key, at) in enumerate(zip(keys, offsets)):
++            last = offsets[i + 1] if i + 1 < n else blob_length
++            raw = data[p + at:p + last]
++            text, encoding = decode_text(raw)
++            result.append(dict(language=lang, key=key, text=text, encoding=encoding))
++    return result
++
++
++LANG_PATTERN = re.compile(rb'\x01([\x02-\x0c])\x00\x00\x00([a-zA-Z]{2,12})\x00')
++
++
++def parse_audio(data: bytes):
++    marker = data.find(b'AudioDialogueSubtitle\0')
++    if marker < 0:
++        return None
++    p = marker + len(b'AudioDialogueSubtitle\0') + 4
++    length = u32(data, p)
++    name = data[p + 4:p + 4 + length].decode('ascii')
++    end = data.find(b'AudioFile\0', p)
++    end = len(data) if end < 0 else end
++    languages = {}
++    for m in LANG_PATTERN.finditer(data, p + 4 + length + 1, end):
++        if m.group(1)[0] != len(m.group(2)):
++            continue
++        q = m.end()
++        n = u32(data, q)
++        if n > 20000 or q + 4 + n + 1 > end or data[q + 4 + n] != 0:
++            raise ValueError(f'Invalid subtitle length: {name}')
++        raw = data[q + 4:q + 4 + n]
++        text, encoding = decode_text(raw)
++        languages[m.group(2).decode('ascii')] = dict(text=text, encoding=encoding, length_offset=q, byte_length=n)
++    return dict(key=name, languages=languages)
++
++
++def main():
++    ap = argparse.ArgumentParser()
++    ap.add_argument('--game', type=Path, default=Path(os.environ.get('PROTOTYPE_GAME_DIR', str(ROOT / 'private-game'))))
++    ap.add_argument('--art', type=Path, default=ROOT / 'art.rcf')
++    ap.add_argument('--out', type=Path, default=Path(__file__).resolve().parents[1] / 'analysis')
++    args = ap.parse_args()
++    args.out.mkdir(exist_ok=True, parents=True)
++    records = []
++    summary = {}
++    for path in (args.art, args.game / '00audio.rcf', args.game / '01audio.rcf'):
++        arc = Archive(path)
++        index = [vars(e) for e in arc.entries]
++        (args.out / (path.stem + '_index.json')).write_text(json.dumps(index, ensure_ascii=False, indent=2), encoding='utf-8')
++        counts = collections.Counter()
++        for entry in arc.entries:
++            if path == args.art:
++                if 'textbible' not in entry.name.lower() and '/nis/' not in entry.name.lower():
++                    continue
++                raw = arc.read(entry)
++                decoded = decompress(raw)
++                bibles = parse_bibles(decoded)
++                if bibles:
++                    target = args.out / 'extracted' / entry.name.removesuffix('.rz')
++                    target.parent.mkdir(parents=True, exist_ok=True)
++                    target.write_bytes(decoded)
++                for row in bibles:
++                    if row['language'] == 'english':
++                        records.append(dict(archive=path.name, file=entry.name, type='bible', **row))
++                        counts['bible_rows'] += 1
++                        counts['chinese_bible_rows'] += bool(re.search('[\u4e00-\u9fff]', row['text']))
++            else:
++                # Dialogue metadata precedes audio data, keeping the audit small and quick.
++                prefix = arc.read(entry, 32768)
++                sub = parse_audio(prefix)
++                if sub is None:
++                    counts['without_subtitle'] += 1
++                    continue
++                languages = sub['languages']
++                if 'english' not in languages:
++                    counts['missing_english_branch'] += 1
++                    continue
++                english = languages['english']
++                records.append(dict(archive=path.name, file=entry.name, type='audio', key=sub['key'], **english))
++                counts['audio_rows'] += 1
++                counts['nonempty'] += bool(english['text'].strip())
++                counts['chinese'] += bool(re.search('[\u4e00-\u9fff]', english['text']))
++        summary[path.name] = dict(entries=len(arc.entries), **counts)
++    with (args.out / 'texts.jsonl').open('w', encoding='utf-8', newline='\n') as f:
++        for row in records:
++            f.write(json.dumps(row, ensure_ascii=False) + '\n')
++    (args.out / 'summary.json').write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding='utf-8')
++    print(json.dumps(summary, ensure_ascii=False, indent=2))
++    print('Sample text:')
++    for kind in ('bible', 'audio'):
++        for row in [r for r in records if r['type'] == kind][:10]:
++            print(row['file'], row['key'], row['encoding'], repr(row['text'][:180]))
++
++
++if __name__ == '__main__':
++    main()
+diff --git a/tools/audit_movies.py b/tools/audit_movies.py
+new file mode 100644
+--- /dev/null
++++ b/tools/audit_movies.py
+@@ -0,0 +1,42 @@
++"""Append all cinematic/WOI English captions to the original audit."""
++import json
++import os
++from pathlib import Path
++from audit_resources import Archive, decompress, parse_bibles
++
++ROOT = Path(__file__).resolve().parents[1]
++GAME = Path(os.environ.get('PROTOTYPE_GAME_DIR', str(ROOT / 'private-game')))
++
++
++def main():
++    path = ROOT / 'analysis/texts.jsonl'
++    rows = [json.loads(x) for x in path.read_text('utf-8').splitlines()]
++    rows = [r for r in rows if r['type'] != 'cinematic']
++    report = {}
++    for name in ('movies.rcf', '00woi.rcf', '01woi.rcf', '02woi.rcf', '03woi.rcf'):
++        source = GAME / name
++        record_path = GAME / '汉化补全安装记录.json'
++        if record_path.exists():
++            record = json.loads(record_path.read_text('utf-8-sig'))
++            if name in record['archives']:
++                source = Path(record['backup_dir']) / name
++        arc = Archive(source)
++        n = 0
++        for entry in arc.entries:
++            if not entry.name.lower().endswith(('.p3d', '.p3d.rz')):
++                continue
++            data = decompress(arc.read(entry))
++            for row in parse_bibles(data):
++                if row['language'] == 'english':
++                    rows.append(dict(archive=name, file=entry.name, type='cinematic', **row))
++                    n += 1
++        report[name] = dict(entries=len(arc.entries), english_caption_rows=n)
++    with path.open('w', encoding='utf-8', newline='\n') as f:
++        for r in rows:
++            f.write(json.dumps(r, ensure_ascii=False) + '\n')
++    (ROOT / 'analysis/cinematic_summary.json').write_text(json.dumps(report, ensure_ascii=False, indent=2), 'utf-8')
++    print(json.dumps(report, ensure_ascii=False, indent=2))
++
++
++if __name__ == '__main__':
++    main()
+diff --git a/tools/build_patch.py b/tools/build_patch.py
+new file mode 100644
+--- /dev/null
++++ b/tools/build_patch.py
+@@ -0,0 +1,363 @@
++"""Build and fully re-read a reversible NPC subtitle supplement."""
++from __future__ import annotations
++
++import collections
++import hashlib
++import json
++import re
++import struct
++import zlib
++import os
++from pathlib import Path
++
++from audit_resources import Archive, chunks, decompress, parse_audio, parse_bibles, u32
++from swf_fonts import extend_fonts, font_coverage
++from translate_subtitles import CONTROL_RE, TERM_RE, TERMS
++
++ROOT = Path(__file__).resolve().parents[1]
++OUT = ROOT / '补全测试版'
++GAME = Path(os.environ.get('PROTOTYPE_GAME_DIR', str(ROOT / 'private-game')))
++
++
++def read_json(name):
++    return json.loads((ROOT / 'translation' / name).read_text('utf-8'))
++
++
++def load_lines(path):
++    return [json.loads(x) for x in path.read_text('utf-8').splitlines()]
++
++
++def digest(data):
++    return hashlib.sha256(data).hexdigest()
++
++
++def file_digest(path):
++    with path.open('rb') as f:
++        return hashlib.file_digest(f, 'sha256').hexdigest()
++
++
++def original_audio_path(arc_name):
++    record_path = GAME / '汉化补全安装记录.json'
++    if record_path.exists():
++        record = json.loads(record_path.read_text('utf-8-sig'))
++        if arc_name not in record['archives']:
++            return GAME / arc_name
++        backup = Path(record['backup_dir']).resolve()
++        if not backup.is_relative_to(GAME.resolve()):
++            raise ValueError('Backup path is outside the game directory')
++        candidate = backup / arc_name
++        if candidate.exists() and file_digest(candidate) == record['archives'][arc_name]['source_sha256']:
++            return candidate
++        raise ValueError('Original audio backup does not match the installation record')
++    return GAME / arc_name
++
++
++def clean_draft(source, text):
++    text = TERM_RE.sub(lambda m: TERMS[m.group()], text)
++    for a, b in {
++        'D-Codes': '超级士兵', 'D-Code': '超级士兵', 'D-codes': '超级士兵',
++        'D-code': '超级士兵', 'D 代码': '超级士兵', 'D代码': '超级士兵',
++        '宙斯代码': '宙斯', 'ZEUS': '宙斯', 'Zeus': '宙斯',
++        'RTB': '返回基地', 'ROE': '交战规则',
++        '黑色手表': '黑色守望', '黑色观察': '黑色守望',
++        '红色皇冠': '红冠', '红皇冠': '红冠',
++        '肇事逃逸': '打了就跑',
++    }.items():
++        text = text.replace(a, b)
++    if re.search(r'\broger\b', source, re.I):
++        text = text.replace('罗杰', '收到')
++    if re.match(r'^\s*(?:solid )?copy\b', source, re.I):
++        text = text.replace('复制', '收到').replace('副本', '收到').replace('拷贝', '收到')
++    if re.search(r'\bover[.!?]?\s*$', source, re.I) and re.search(r'(?:[,;!?]|\.\s+)\s*over[.!?]?\s*$', source, re.I):
++        text = re.sub(r'(?:结束|完了|完毕|完毕了)[.。!！?？]?\s*$', '完毕。', text)
++    if re.search(r'[,;.]\s*out[.!?]?\s*$', source, re.I):
++        text = re.sub(r'(?:出去|出局|发出|出|关闭)[.。!！?？]?\s*$', '通话完毕。', text)
++    if re.search(r"shit[.!?]*$", source, re.I) and len(source) < 20:
++        text = text.replace('拉屎', '妈的').replace('狗屎', '妈的')
++    text = re.sub(r'\*([^*]+)\*', r'（\1）', text)
++    text = text.replace('咕噜声', '闷哼').replace('咕哝', '闷哼')
++    text = re.sub(r'\.{3,}', '……', text)
++    text = re.sub(r'[ \t]{2,}', ' ', text).strip()
++    return text
++
++
++def make_translations(rows):
++    cache = {r['source']: r['text'] for r in load_lines(ROOT / 'translation/draft_cache.jsonl')}
++    cache.update({r['source']: r['text'] for r in load_lines(ROOT / 'translation/repaired_cache.jsonl')})
++    manual = read_json('manual.json')
++    manual.update(read_json('common_overrides.json'))
++    manual.update(read_json('radio_overrides.json'))
++    story = read_json('story_overrides.json')
++    story.update(read_json('cinematic_overrides.json'))
++    known = {r['key'] for r in rows if r['type'] in ('audio', 'cinematic')}
++    if set(story) - known:
++        raise ValueError(f'Unknown story keys: {set(story) - known}')
++    output = []
++    for row in rows:
++        if row['type'] not in ('audio', 'cinematic'):
++            continue
++        source = row['text']
++        if row['key'] in story:
++            text, method = story[row['key']], '重点校订'
++        elif source in manual:
++            text, method = manual[source], '人工覆盖'
++        elif source in cache:
++            text, method = clean_draft(source, cache[source]), '自动初译并统一术语'
++        else:
++            raise ValueError(f'Missing translation: {row["key"]} {source!r}')
++        if not text or not re.search('[\u4e00-\u9fff]', text):
++            raise ValueError(f'Translation has no Chinese text: {row["key"]} {text!r}')
++        if '\0' in text or '\ufffd' in text:
++            raise ValueError(f'Invalid text encoding: {row["key"]}')
++        if sorted(CONTROL_RE.findall(source)) != sorted(CONTROL_RE.findall(text)):
++            raise ValueError(f'Control sequence mismatch: {row["key"]}')
++        output.append(dict(archive=row['archive'], file=row['file'], type=row['type'], key=row['key'], source=source, text=text, method=method))
++    return output, manual
++
++
++def rewrite_audio(data, text):
++    sub = parse_audio(data)
++    english = sub['languages']['english']
++    q, n = english['length_offset'], english['byte_length']
++    value = text.encode('utf-8')
++    original_end = q + 4 + n + 1
++    result = bytearray(data[:q] + struct.pack('<I', len(value)) + value + b'\0' + data[original_end:])
++    delta = len(value) - n
++    struct.pack_into('<I', result, 8, len(result))
++    found = False
++    for off, cid, ds, ts in chunks(data):
++        if off <= q < off + ts:
++            if q >= off + ds:
++                raise ValueError('Subtitle not in top-level chunk data')
++            struct.pack_into('<II', result, off + 4, ds + delta, ts + delta)
++            found = True
++            break
++    if not found:
++        raise ValueError('Subtitle chunk not found')
++    if parse_audio(result)['languages']['english']['text'] != text:
++        raise ValueError('Subtitle did not round-trip')
++    if list(chunks(result))[-1][0] + list(chunks(result))[-1][3] != len(result):
++        raise ValueError('Invalid rewritten P3D')
++    return bytes(result)
++
++
++def rewrite_bible_chunk(data, off, replacement):
++    cid, ds, ts = struct.unpack_from('<3I', data, off)
++    p = off + 12
++    p += 1 + data[p] + 4
++    n = u32(data, p)
++    p += 4
++    keys = []
++    for _ in range(n):
++        length = data[p]
++        keys.append(data[p + 1:p + 1 + length].rstrip(b'\0').decode('ascii'))
++        p += 1 + length
++    prefix = data[off + 12:p]
++    offsets = list(struct.unpack_from(f'<{n}I', data, p))
++    p += n * 4
++    old_b = list(struct.unpack_from(f'<{n}I', data, p))
++    p += n * 4
++    child_id, child_ds, child_ts = struct.unpack_from('<3I', data, p)
++    child_off = p
++    p += 12
++    p += 1 + data[p] + 4
++    length_at = p
++    length = u32(data, p)
++    p += 4
++    child_prefix = data[child_off + 12:length_at]
++    if p + length != off + ts:
++        raise ValueError('Bible has unexpected trailing data')
++    if old_b != [x + 1 for x in offsets[1:] + [length]]:
++        raise ValueError('Unexpected bible B table')
++    values = [data[p + a:p + b] for a, b in zip(offsets, offsets[1:] + [length])]
++    if replacement:
++        for i, key in enumerate(keys):
++            if key in replacement:
++                suffix = len(values[i]) - len(values[i].rstrip(b'\0'))
++                values[i] = replacement[key].encode('utf-8') + b'\0' * suffix
++    new_a, pos = [], 0
++    for value in values:
++        new_a.append(pos)
++        pos += len(value)
++    new_b = [x + 1 for x in new_a[1:] + [pos]]
++    blob = b''.join(values)
++    child = child_prefix + struct.pack('<I', len(blob)) + blob
++    child = struct.pack('<3I', child_id, 12 + len(child), 12 + len(child)) + child
++    body = prefix + struct.pack('<' + 'I' * n, *new_a) + struct.pack('<' + 'I' * n, *new_b)
++    return struct.pack('<3I', cid, 12 + len(body), 12 + len(body) + len(child)) + body + child
++
++
++def rewrite_bibles(data, mapping):
++    output = bytearray(data[:12])
++    for off, cid, ds, ts in chunks(data):
++        if cid == 0x18202:
++            unchanged = rewrite_bible_chunk(data, off, {})
++            if unchanged != data[off:off + ts]:
++                raise ValueError('Bible lossless round-trip failed')
++            nl = data[off + 12]
++            lang = data[off + 13:off + 13 + nl].rstrip(b'\0')
++            output.extend(rewrite_bible_chunk(data, off, mapping if lang == b'english' else {}))
++        else:
++            output.extend(data[off:off + ts])
++    struct.pack_into('<I', output, 8, len(output))
++    return bytes(output)
++
++
++def rebuild(arc, dest, edits):
++    entries = sorted(arc.entries, key=lambda e: e.offset)
++    temporary = dest.with_suffix('.rcf.building')
++    relocated = {}
++    with arc.path.open('rb') as source, temporary.open('w+b') as target:
++        target.write(source.read(entries[0].offset))
++        for e in entries:
++            target.write(b'\0' * (-target.tell() % 2048))
++            offset = target.tell()
++            source.seek(e.offset)
++            original = source.read(e.size)
++            content = edits.get(e.name, original)
++            target.write(content)
++            relocated[e.name] = (offset, len(content))
++        for e in arc.entries:
++            target.seek(e.table_offset + 4)
++            target.write(struct.pack('<2I', *relocated[e.name]))
++    # Parse the disk artifact before exposing the final name.
++    check = Archive(temporary)
++    if len(check.entries) != len(arc.entries):
++        raise ValueError('RCF entry count changed')
++    temporary.replace(dest)
++
++
++def verify(arc, dest, edits, expected):
++    patched = Archive(dest)
++    lookup = {e.name: e for e in patched.entries}
++    counts = collections.Counter()
++    with arc.path.open('rb') as old, dest.open('rb') as new:
++        for e in arc.entries:
++            pe = lookup[e.name]
++            if pe.key != e.key:
++                raise ValueError('RCF key changed')
++            old.seek(e.offset)
++            before = old.read(e.size)
++            new.seek(pe.offset)
++            after = new.read(pe.size)
++            if e.name not in edits:
++                if after != before:
++                    raise ValueError(f'Unchanged member corrupted: {e.name}')
++                counts['unchanged_members_verified'] += 1
++                continue
++            if after != edits[e.name]:
++                raise ValueError(f'RCF stored bytes mismatch: {e.name}')
++            counts['changed_members_verified'] += 1
++            if e.name in expected:
++                text = expected[e.name]
++                if isinstance(text, dict):
++                    old_bible = {r['key']: r['text'] for r in parse_bibles(before) if r['language'] == 'english'}
++                    new_bible = {r['key']: r['text'] for r in parse_bibles(after) if r['language'] == 'english'}
++                    if any(new_bible[k] != v for k, v in text.items()):
++                        raise ValueError('Cinematic caption text mismatch')
++                    if rewrite_bibles(after, old_bible) != before:
++                        raise ValueError('Cinematic metadata was not lossless')
++                    counts['cinematic_caption_roundtrips_verified'] += len(text)
++                    continue
++                sub = parse_audio(after)
++                if sub['languages']['english']['text'] != text:
++                    raise ValueError('Written subtitle text mismatch')
++                # Restoring just the English subtitle must recreate every byte,
++                # including all other language branches and the original audio.
++                original_text = parse_audio(before)['languages']['english']['text']
++                restored = rewrite_audio(after, original_text)
++                if restored != before:
++                    raise ValueError(f'Original audio/metadata changed: {e.name}')
++                before_audio = before[before.index(b'AudioFile\0'):]
++                after_audio = after[after.index(b'AudioFile\0'):]
++                if digest(before_audio) != digest(after_audio):
++                    raise ValueError('Audio payload SHA-256 mismatch')
++                counts['subtitle_roundtrips_verified'] += 1
++                counts['audio_sha256_verified'] += 1
++    return dict(counts)
++
++
++def main():
++    OUT.mkdir(exist_ok=True)
++    rows = load_lines(ROOT / 'analysis/texts.jsonl')
++    translations, manual = make_translations(rows)
++    with (ROOT / 'translation/subtitles_zh.jsonl').open('w', encoding='utf-8', newline='\n') as f:
++        for row in translations:
++            f.write(json.dumps(row, ensure_ascii=False) + '\n')
++    residual = [r for r in translations if re.search(r"[A-Za-z]{2,}(?:[ ,.;!?']+[A-Za-z]{2,}){1,}", r['text'])]
++    (ROOT / 'analysis/residual_latin.json').write_text(json.dumps(residual, ensure_ascii=False, indent=2), 'utf-8')
++    if residual:
++        raise ValueError(f'{len(residual)} subtitle rows still contain untranslated Latin phrases')
++    art = Archive(ROOT / 'art.rcf')
++    art_lookup = {e.name: e for e in art.entries}
++    art_edits = {}
++    bible_edits = collections.defaultdict(dict)
++    front = {r['key']: r['text'] for r in rows if r['file'] == 'art/hud/fe_textbible.p3d.rz'}
++    for r in rows:
++        if r['type'] != 'bible' or re.search('[\u4e00-\u9fff]', r['text']):
++            continue
++        if r['file'] == 'art/hud/textbible_english.p3d.rz' and re.search('[\u4e00-\u9fff]', front.get(r['key'], '')):
++            bible_edits[r['file']][r['key']] = front[r['key']]
++        elif r['text'] in manual:
++            bible_edits[r['file']][r['key']] = manual[r['text']]
++    for file, mapping in bible_edits.items():
++        raw = art.read(art_lookup[file])
++        decoded = decompress(raw)
++        new = rewrite_bibles(decoded, mapping)
++        verified = {r['key']: r['text'] for r in parse_bibles(new) if r['language'] == 'english'}
++        if any(verified[k] != v for k, v in mapping.items()):
++            raise ValueError('Bible translation mapping mismatch')
++        header = bytearray(raw[:16])
++        struct.pack_into('<I', header, 8, len(new))
++        art_edits[file] = bytes(header) + zlib.compress(new, 9)
++    font_name = 'art/hud/fonts_latin.gfx'
++    original_fonts = art.read(art_lookup[font_name])
++    required = set(map(ord, ''.join(r['text'] for r in translations)))
++    required.update(map(ord, ''.join(r['text'] for r in rows if r['type'] == 'bible')))
++    extended, font_report = extend_fonts(original_fonts, required, ROOT / 'tools/font_source/NotoSansSC.ttf')
++    coverage = font_coverage(extended)
++    for name, codes in coverage.items():
++        if name == 'PrototypeDigital':
++            continue
++        missing = required - codes - {9, 10, 13}
++        if missing:
++            raise ValueError('Required glyph missing: ' + ''.join(map(chr, sorted(missing))))
++    art_edits[font_name] = extended
++    report = dict(
++        edition='NPC 字幕补全测试版；自动初译与重点校订，未声称逐条人工精校',
++        game_tested=False,
++        subtitles=len(translations),
++        npc_subtitles=sum(r['type'] == 'audio' for r in translations),
++        cinematic_subtitles=sum(r['type'] == 'cinematic' for r in translations),
++        translation_methods=dict(collections.Counter(r['method'] for r in translations)),
++        reused_bible_translations=sum(len(v) for v in bible_edits.values()),
++        fonts=font_report,
++        residual_latin_phrases=len(residual),
++        archives={},
++    )
++    for arc_name in ('art.rcf', '00audio.rcf', '01audio.rcf', 'movies.rcf', '00woi.rcf', '01woi.rcf', '02woi.rcf', '03woi.rcf'):
++        arc = art if arc_name == 'art.rcf' else Archive(original_audio_path(arc_name))
++        expected = {r['file']: r['text'] for r in translations if r['archive'] == arc_name and r['type'] == 'audio'}
++        if arc_name not in ('art.rcf', '00audio.rcf', '01audio.rcf'):
++            caption_maps = collections.defaultdict(dict)
++            for r in translations:
++                if r['archive'] == arc_name and r['type'] == 'cinematic':
++                    caption_maps[r['file']][r['key']] = r['text']
++            expected = dict(caption_maps)
++        if arc_name == 'art.rcf':
++            edits = art_edits
++        else:
++            lookup = {e.name: e for e in arc.entries}
++            edits = {file: (rewrite_bibles(arc.read(lookup[file]), text) if isinstance(text, dict) else rewrite_audio(arc.read(lookup[file]), text)) for file, text in expected.items()}
++        print(f'Building {arc_name}: changed={len(edits)}', flush=True)
++        dest = OUT / arc_name
++        rebuild(arc, dest, edits)
++        checks = verify(arc, dest, edits, expected)
++        report['archives'][arc_name] = dict(source=str(arc.path), source_sha256=file_digest(arc.path), patched_sha256=file_digest(dest), size=dest.stat().st_size, **checks)
++        print(f'Verified {arc_name}: {checks}', flush=True)
++    (OUT / 'verification.json').write_text(json.dumps(report, ensure_ascii=False, indent=2), 'utf-8')
++    print(json.dumps(report, ensure_ascii=False, indent=2), flush=True)
++
++
++if __name__ == '__main__':
++    main()
+diff --git a/tools/swf_fonts.py b/tools/swf_fonts.py
+new file mode 100644
+--- /dev/null
++++ b/tools/swf_fonts.py
+@@ -0,0 +1,305 @@
++"""Extend the existing SWF DefineFont2 fonts without replacing old outlines."""
++from __future__ import annotations
++
++import struct
++import sys
++import unicodedata
++from dataclasses import dataclass
++from pathlib import Path
++
++sys.path.insert(0, str(Path(__file__).parent / '_deps'))
++from fontTools.ttLib import TTFont
++from fontTools.pens.basePen import BasePen
++from fontTools.pens.boundsPen import BoundsPen
++
++
++class Reader:
++    def __init__(self, data, pos=0):
++        self.data = data
++        self.bit = pos * 8
++
++    def ub(self, n):
++        value = 0
++        for _ in range(n):
++            value = (value << 1) | ((self.data[self.bit // 8] >> (7 - self.bit % 8)) & 1)
++            self.bit += 1
++        return value
++
++    def sb(self, n):
++        value = self.ub(n)
++        return value - (1 << n) if value & (1 << (n - 1)) else value
++
++    @property
++    def end(self):
++        return (self.bit + 7) // 8
++
++
++class Writer:
++    def __init__(self):
++        self.data = bytearray()
++        self.count = 0
++
++    def ub(self, value, n):
++        if value < 0 or value >= 1 << n:
++            raise ValueError(f'{value} does not fit {n} bits')
++        for shift in range(n - 1, -1, -1):
++            if self.count % 8 == 0:
++                self.data.append(0)
++            self.data[-1] |= ((value >> shift) & 1) << (7 - self.count % 8)
++            self.count += 1
++
++    def sb(self, value, n):
++        if not -(1 << (n - 1)) <= value < (1 << (n - 1)):
++            raise ValueError(f'{value} does not fit signed {n} bits')
++        self.ub(value & ((1 << n) - 1), n)
++
++
++def signed_bits(*values):
++    return max([1] + [v.bit_length() + 1 if v >= 0 else (~v).bit_length() + 1 for v in values])
++
++
++def read_rect(data, pos):
++    r = Reader(data, pos)
++    n = r.ub(5)
++    values = tuple(r.sb(n) for _ in range(4))
++    return data[pos:r.end], r.end, values
++
++
++def write_rect(values):
++    w = Writer()
++    n = signed_bits(*values)
++    w.ub(n, 5)
++    for v in values:
++        w.sb(v, n)
++    return bytes(w.data)
++
++
++@dataclass
++class Font:
++    prefix: bytes
++    name: str
++    flags: int
++    glyphs: dict
++    metrics: bytes
++    kerning: bytes
++
++
++def read_font(body):
++    flags = body[2]
++    name_length = body[4]
++    count_pos = 5 + name_length
++    count = struct.unpack_from('<H', body, count_pos)[0]
++    base = count_pos + 2
++    width = 4 if flags & 8 else 2
++    fmt = 'I' if width == 4 else 'H'
++    offsets = list(struct.unpack_from('<' + fmt * (count + 1), body, base))
++    cw = 2 if flags & 4 else 1
++    codes = struct.unpack_from('<' + ('H' if cw == 2 else 'B') * count, body, base + offsets[-1])
++    if list(codes) != sorted(codes) or len(set(codes)) != count:
++        raise ValueError('Font codes must be sorted and unique')
++    shapes = [body[base + a:base + b] for a, b in zip(offsets, offsets[1:])]
++    p = base + offsets[-1] + count * cw
++    if not flags & 128:
++        raise ValueError('Expected font layout metrics')
++    metrics = body[p:p + 6]
++    p += 6
++    advances = struct.unpack_from('<' + 'h' * count, body, p)
++    p += count * 2
++    bounds = []
++    for _ in range(count):
++        rect, p, _ = read_rect(body, p)
++        bounds.append(rect)
++    kerning = body[p:]
++    kc = struct.unpack_from('<H', kerning)[0]
++    if len(kerning) != 2 + kc * (cw * 2 + 2):
++        raise ValueError('Unexpected kerning table size')
++    glyphs = {code: (shape, advance, rect) for code, shape, advance, rect in zip(codes, shapes, advances, bounds)}
++    return Font(body[:count_pos], body[5:count_pos].rstrip(b'\0').decode('utf-8'), flags, glyphs, metrics, kerning)
++
++
++def write_font(font):
++    codes = sorted(font.glyphs)
++    count = len(codes)
++    width = 4 if font.flags & 8 else 2
++    if sum(len(font.glyphs[c][0]) for c in codes) + (count + 1) * width > 65535:
++        width = 4
++    prefix = bytearray(font.prefix)
++    prefix[2] = (font.flags | 8) if width == 4 else (font.flags & ~8)
++    off = (count + 1) * width
++    offsets = []
++    for c in codes:
++        offsets.append(off)
++        off += len(font.glyphs[c][0])
++    offsets.append(off)
++    result = bytes(prefix) + struct.pack('<H', count)
++    result += struct.pack('<' + ('I' if width == 4 else 'H') * (count + 1), *offsets)
++    result += b''.join(font.glyphs[c][0] for c in codes)
++    result += struct.pack('<' + ('H' if font.flags & 4 else 'B') * count, *codes)
++    result += font.metrics
++    result += struct.pack('<' + 'h' * count, *(font.glyphs[c][1] for c in codes))
++    result += b''.join(font.glyphs[c][2] for c in codes)
++    result += font.kerning
++    return result
++
++
++def swf_tags(data):
++    if data[:3] not in (b'FWS', b'GFX'):
++        raise ValueError('Expected uncompressed SWF/GFX')
++    if struct.unpack_from('<I', data, 4)[0] != len(data):
++        raise ValueError('SWF size mismatch')
++    _, p, _ = read_rect(data, 8)
++    p += 4
++    prefix = data[:p]
++    tags = []
++    while p < len(data):
++        start = p
++        val = struct.unpack_from('<H', data, p)[0]
++        p += 2
++        tag, length = val >> 6, val & 63
++        if length == 63:
++            length = struct.unpack_from('<I', data, p)[0]
++            p += 4
++        body = data[p:p + length]
++        if len(body) != length:
++            raise ValueError('Truncated SWF tag')
++        p += length
++        tags.append((tag, body, data[start:p]))
++    return prefix, tags
++
++
++class ShapePen(BasePen):
++    def __init__(self, glyph_set, scale):
++        super().__init__(glyph_set)
++        self.scale = scale
++        self.writer = Writer()
++        self.writer.ub(1, 4)
++        self.writer.ub(0, 4)
++        self.point = (0, 0)
++        self.first = True
++        self.start = None
++
++    def point_int(self, p):
++        return round(p[0] * self.scale), round(-p[1] * self.scale)
++
++    def _moveTo(self, p):
++        x, y = self.point_int(p)
++        w = self.writer
++        w.ub(0, 1)
++        w.ub(5 if self.first else 1, 5)  # MoveTo + FillStyle1
++        n = signed_bits(x, y)
++        w.ub(n, 5)
++        w.sb(x, n)
++        w.sb(y, n)
++        if self.first:
++            w.ub(1, 1)
++        self.point = self.start = (x, y)
++        self.first = False
++
++    def line_int(self, p):
++        dx, dy = p[0] - self.point[0], p[1] - self.point[1]
++        if dx == dy == 0:
++            return
++        n = max(2, signed_bits(dx, dy))
++        w = self.writer
++        w.ub(1, 1)
++        w.ub(1, 1)
++        w.ub(n - 2, 4)
++        if dx and dy:
++            w.ub(1, 1)
++            w.sb(dx, n)
++            w.sb(dy, n)
++        else:
++            w.ub(0, 1)
++            w.ub(int(dx == 0), 1)
++            w.sb(dy if dx == 0 else dx, n)
++        self.point = p
++
++    def _lineTo(self, p):
++        self.line_int(self.point_int(p))
++
++    def _qCurveToOne(self, control, end):
++        c, p = self.point_int(control), self.point_int(end)
++        values = (c[0] - self.point[0], c[1] - self.point[1], p[0] - c[0], p[1] - c[1])
++        n = max(2, signed_bits(*values))
++        w = self.writer
++        w.ub(1, 1)
++        w.ub(0, 1)
++        w.ub(n - 2, 4)
++        for v in values:
++            w.sb(v, n)
++        self.point = p
++
++    def _curveToOne(self, *args):
++        raise ValueError('Cubic font outlines require conversion')
++
++    def _closePath(self):
++        self.line_int(self.start)
++
++    def _endPath(self):
++        pass
++
++    def result(self):
++        self.writer.ub(0, 6)
++        return bytes(self.writer.data)
++
++
++def font_coverage(data):
++    _, tags = swf_tags(data)
++    return {f.name: set(f.glyphs) for t, b, _ in tags if t == 48 for f in [read_font(b)]}
++
++
++def extend_fonts(data, required: set[int], ttf_path: Path):
++    prefix, tags = swf_tags(data)
++    fonts = [read_font(body) for tag, body, _ in tags if tag == 48]
++    for f, (_, body, _) in zip(fonts, [t for t in tags if t[0] == 48]):
++        if write_font(f) != body:
++            raise ValueError(f'Font round-trip failed: {f.name}')
++    ttf = TTFont(ttf_path)
++    cmap = ttf.getBestCmap()
++    # getGlyphSet applies variable-font coordinates without rewriting the source.
++    glyph_set = ttf.getGlyphSet(location={'wght': 400})
++    scale = 1024 / ttf['head'].unitsPerEm
++    generated = {}
++    # Only require the source font to supply characters absent from original fonts.
++    needed = set().union(*(required - set(f.glyphs) for f in fonts if f.name != 'PrototypeDigital'))
++    invisible = {c for c in needed if unicodedata.category(chr(c)) == 'Cf'}
++    unavailable = sorted(c for c in needed if c not in cmap and c not in (9, 10, 13) and c not in invisible)
++    if unavailable:
++        raise ValueError('Source font is missing: ' + ''.join(map(chr, unavailable)))
++    for code in sorted(needed):
++        if code in (9, 10, 13):
++            continue
++        if code in invisible:
++            generated[code] = (b'\x10\x00', 0, write_rect((0, 0, 0, 0)))
++            continue
++        name = cmap[code]
++        pen = ShapePen(glyph_set, scale)
++        glyph_set[name].draw(pen)
++        bounds_pen = BoundsPen(glyph_set)
++        glyph_set[name].draw(bounds_pen)
++        bounds = bounds_pen.bounds or (0, 0, 0, 0)
++        x0, y0, x1, y1 = bounds
++        rect = write_rect((round(x0 * scale), round(x1 * scale), round(-y1 * scale), round(-y0 * scale)))
++        advance = round(glyph_set[name].width * scale)
++        generated[code] = (pen.result(), advance, rect)
++    output = bytearray(prefix)
++    report = {}
++    for tag, body, original_tag in tags:
++        if tag != 48:
++            output.extend(original_tag)
++            continue
++        font = read_font(body)
++        old = dict(font.glyphs)
++        added = sorted(required - set(old) - {9, 10, 13}) if font.name != 'PrototypeDigital' else []
++        for code in added:
++            font.glyphs[code] = generated[code]
++        new_body = write_font(font)
++        parsed = read_font(new_body)
++        if any(parsed.glyphs[c] != glyph for c, glyph in old.items()):
++            raise ValueError('An original font glyph was changed')
++        output.extend(struct.pack('<HI', (tag << 6) | 63, len(new_body)))
++        output.extend(new_body)
++        report[font.name] = dict(original_glyphs=len(old), added_glyphs=len(added), total_glyphs=len(parsed.glyphs))
++    struct.pack_into('<I', output, 4, len(output))
++    font_coverage(output)
++    return bytes(output), report
+diff --git a/tools/validate_patch.py b/tools/validate_patch.py
+new file mode 100644
+--- /dev/null
++++ b/tools/validate_patch.py
+@@ -0,0 +1,102 @@
++"""Adversarial checks and an independent decoder for generated font shapes."""
++import json
++import struct
++from pathlib import Path
++
++from audit_resources import Archive, parse_audio
++from build_patch import rewrite_audio, original_audio_path
++from swf_fonts import Reader, read_font, swf_tags, read_rect
++
++ROOT = Path(__file__).resolve().parents[1]
++
++
++def decode_shape(data):
++    r = Reader(data)
++    fill_bits, line_bits = r.ub(4), r.ub(4)
++    x, y, edges = 0, 0, 0
++    while True:
++        edge = r.ub(1)
++        if not edge:
++            flags = r.ub(5)
++            if flags == 0:
++                break
++            if flags & 1:
++                bits = r.ub(5)
++                x, y = r.sb(bits), r.sb(bits)
++            if flags & 2:
++                r.ub(fill_bits)
++            if flags & 4:
++                r.ub(fill_bits)
++            if flags & 8:
++                r.ub(line_bits)
++            if flags & 16:
++                raise ValueError('Unexpected new styles in a font glyph')
++        else:
++            straight = r.ub(1)
++            n = r.ub(4) + 2
++            if straight:
++                if r.ub(1):
++                    x, y = x + r.sb(n), y + r.sb(n)
++                elif r.ub(1):
++                    y += r.sb(n)
++                else:
++                    x += r.sb(n)
++            else:
++                x += r.sb(n)
++                y += r.sb(n)
++                x += r.sb(n)
++                y += r.sb(n)
++            edges += 1
++        if abs(x) > 32767 or abs(y) > 32767:
++            raise ValueError('Font coordinate outside supported range')
++    if r.end != len(data):
++        raise ValueError('Unconsumed bytes in font glyph')
++    return edges
++
++
++def main():
++    report = {}
++    original_art = Archive(ROOT / 'art.rcf')
++    patched_art = Archive(ROOT / '补全测试版/art.rcf')
++    font_path = 'art/hud/fonts_latin.gfx'
++    before = original_art.read(next(e for e in original_art.entries if e.name == font_path))
++    after = patched_art.read(next(e for e in patched_art.entries if e.name == font_path))
++    old_fonts = {f.name: f for t, b, _ in swf_tags(before)[1] if t == 48 for f in [read_font(b)]}
++    new_fonts = {f.name: f for t, b, _ in swf_tags(after)[1] if t == 48 for f in [read_font(b)]}
++    additions = 0
++    outlines = 0
++    for name, old in old_fonts.items():
++        new = new_fonts[name]
++        for code, glyph in old.glyphs.items():
++            assert new.glyphs[code] == glyph, (name, code)
++        for code in set(new.glyphs) - set(old.glyphs):
++            edges = decode_shape(new.glyphs[code][0])
++            if chr(code).strip() and code != 0x200b:
++                assert edges > 0, (name, code)
++            additions += 1
++            outlines += edges
++    report['original_glyphs_unchanged'] = sum(len(f.glyphs) for f in old_fonts.values())
++    report['added_glyphs_decoded'] = additions
++    report['added_outline_edges_decoded'] = outlines
++    arc = Archive(original_audio_path('00audio.rcf'))
++    sample = next(e for e in arc.entries if e.name.endswith('/00001f28.p3d'))
++    raw = arc.read(sample)
++    old_text = parse_audio(raw)['languages']['english']['text']
++    for text in ('', '短句。', '这是一段用于验证变长字幕、标点和换行的中文。\n' * 30):
++        modified = rewrite_audio(raw, text)
++        assert parse_audio(modified)['languages']['english']['text'] == text
++        assert rewrite_audio(modified, old_text) == raw
++    report['subtitle_length_boundaries_verified'] = ['empty', 'shrink', 'large growth with newlines']
++    try:
++        from swf_fonts import Writer
++        Writer().sb(128, 8)
++    except ValueError:
++        report['invalid_bit_width_rejected'] = True
++    else:
++        raise AssertionError('Out-of-range font coordinate was not rejected')
++    (ROOT / '补全测试版/structural_tests.json').write_text(json.dumps(report, ensure_ascii=False, indent=2), 'utf-8')
++    print(json.dumps(report, ensure_ascii=False, indent=2))
++
++
++if __name__ == '__main__':
++    main()
+diff --git a/tools/translate_subtitles.py b/tools/translate_subtitles.py
+new file mode 100644
+--- /dev/null
++++ b/tools/translate_subtitles.py
+@@ -0,0 +1,194 @@
++"""Resumable first-pass translation, with exact manual overrides and terminology.
++
++Only game dialogue text and numeric row labels are sent to the translation
++endpoint. File paths, archives, and binary/audio data remain local.
++"""
++from __future__ import annotations
++
++import concurrent.futures
++import json
++import re
++import threading
++import time
++import urllib.error
++import urllib.parse
++import urllib.request
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[1]
++CACHE = ROOT / 'translation' / 'draft_cache.jsonl'
++LOCK = threading.Lock()
++STOP = threading.Event()
++
++TERMS = {
++    'Blackwatch': '黑色守望', 'BlackWatch': '黑色守望', 'BLACKWATCH': '黑色守望',
++    'Blacklight': '黑光病毒', 'BLACKLIGHT': '黑光病毒',
++    'Red Crown': '红冠', 'Redcrown': '红冠', 'REDCROWN': '红冠',
++    'Gentek': '简泰克', 'GENTEK': '简泰克',
++    'Bloodtox': '血毒', 'BLOODTOX': '血毒',
++    'Mercer': '默瑟', 'MERCER': '默瑟',
++    'Greene': '格林', 'GREENE': '格林',
++    'Ragland': '拉格兰', 'RAGLAND': '拉格兰',
++    'McMullen': '麦克马伦', 'MCMULLEN': '麦克马伦',
++    'Randall': '兰德尔', 'RANDALL': '兰德尔',
++    'Taggart': '塔格特', 'TAGGART': '塔格特',
++    'Elizabeth': '伊丽莎白', 'ELIZABETH': '伊丽莎白',
++    'Dana': '达娜', 'DANA': '达娜',
++    'Karen': '凯伦', 'KAREN': '凯伦',
++    'Alex': '亚历克斯', 'ALEX': '亚历克斯',
++    'Manhattan': '曼哈顿', 'MANHATTAN': '曼哈顿',
++    'Penn Station': '宾夕法尼亚车站',
++    'Grand Central': '中央车站',
++    'Supreme Hunter': '超级猎人', 'Leader Hunter': '首领猎人',
++    'Hunters': '猎手', 'Hunter': '猎手', 'HUNTER': '猎手',
++    'Hydras': '九头蛇', 'Hydra': '九头蛇', 'HYDRA': '九头蛇',
++    'hive': '感染巢', 'hives': '感染巢', 'Hive': '感染巢',
++    'APCs': '装甲运兵车', 'APC': '装甲运兵车',
++    'UAVs': '无人机', 'UAV': '无人机',
++    'NYPD': '纽约警局', 'HQ': '指挥部',
++    'RPGs': '火箭筒', 'RPG': '火箭筒',
++    'AWACS': '预警机', 'VTOL': '垂直起降飞机',
++    'Blackshits': '黑色守望那帮混蛋',
++    'strike package': '打击编队', 'Strike Package': '打击编队',
++    'fire mission': '炮火支援任务',
++    'weapons free': '自由开火', 'Weapons free': '自由开火',
++    'weapons hot': '武器就绪', 'Weapons hot': '武器就绪',
++    'danger close': '近距离炮火支援', 'Danger close': '近距离炮火支援',
++    'blue on blue': '误伤友军', 'Blue on blue': '误伤友军',
++    'Oscar Mike': '正在移动', 'oscar mike': '正在移动',
++    'Sierra Hotel': '干得漂亮', 'sierra hotel': '干得漂亮',
++    'Tango': '目标', 'tango': '目标', 'tangos': '目标',
++    'gunship': '武装直升机', 'Gunship': '武装直升机',
++    'birds': '直升机', 'bird': '直升机',
++    'solid copy': '收到', 'Solid copy': '收到',
++    'Wilco': '收到，照办', 'wilco': '收到，照办',
++    'Engaging': '正在交战', 'engaging': '正在交战',
++    'Engage': '交战', 'engage': '交战',
++    'Fall back': '撤退', 'fall back': '撤退',
++    'Get back': '退后', 'get back': '退后',
++    'Get down': '趴下', 'get down': '趴下',
++    'Heads down': '低头隐蔽', 'heads down': '低头隐蔽',
++}
++TERM_RE = re.compile(r'(?<![A-Za-z])(' + '|'.join(re.escape(x) for x in sorted(TERMS, key=len, reverse=True)) + r')(?![A-Za-z])')
++CONTROL_RE = re.compile(r'%\d+:[A-Z]+\d*|\\p[A-Za-z0-9_]+|\[/?[a-zA-Z][^\]]*\]|<[^>]+>')
++
++
++def prepare(text):
++    controls = []
++    def protect(m):
++        controls.append(m.group())
++        return f'ZZCTRL{len(controls) - 1:03d}ZZ'
++    text = CONTROL_RE.sub(protect, text)
++    text = TERM_RE.sub(lambda m: TERMS[m.group()], text)
++    text = re.sub(r'\bover([.!?]?)$', r'完毕\1', text, flags=re.I)
++    return text.replace('\n', ' '), controls
++
++
++def restore(text, controls):
++    for i, value in enumerate(controls):
++        token = f'ZZCTRL{i:03d}ZZ'
++        # Translation engines occasionally add spaces between Latin tokens.
++        pattern = r'\s*'.join(re.escape(c) for c in token)
++        text, count = re.subn(pattern, lambda m: value, text, flags=re.I)
++        if count != 1:
++            raise ValueError(f'Control token not preserved: {token}')
++    return text.strip()
++
++
++def request(q):
++    url = 'https://translate.googleapis.com/translate_a/single?' + urllib.parse.urlencode(
++        dict(client='gtx', sl='en', tl='zh-CN', dt='t', q=q))
++    req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
++    for attempt in range(3):
++        if STOP.is_set():
++            raise RuntimeError('Translation stopped after service refusal')
++        try:
++            with urllib.request.urlopen(req, timeout=35) as response:
++                result = json.load(response)
++            return ''.join(x[0] for x in result[0] if x[0])
++        except urllib.error.HTTPError as exc:
++            if exc.code in (403, 429):
++                STOP.set()
++                raise
++            if exc.code < 500 or attempt == 2:
++                raise
++            time.sleep(1 + attempt)
++        except (TimeoutError, OSError):
++            if attempt == 2:
++                raise
++            time.sleep(1 + attempt)
++
++
++def translate_batch(batch):
++    prepared = [prepare(s) for s in batch]
++    q = '\n'.join(f'[{i:05d}] {p[0]}' for i, p in enumerate(prepared))
++    translated = request(q)
++    parts = list(re.finditer(r'[\[【［]\s*(\d{1,6})\s*[\]】］]', translated))
++    values = {}
++    for i, m in enumerate(parts):
++        n = int(m.group(1))
++        stop = parts[i + 1].start() if i + 1 < len(parts) else len(translated)
++        if n in values or n >= len(batch):
++            raise ValueError('Duplicate or invalid response row label')
++        values[n] = restore(translated[m.end():stop].strip(), prepared[n][1])
++    if set(values) != set(range(len(batch))):
++        # Keep labels exact; retrying individually is for an alignment failure,
++        # never for a rate limit or service rejection.
++        values = {i: restore(request(p[0]), p[1]) for i, p in enumerate(prepared)}
++    rows = [dict(source=s, text=values[i], method='automatic_draft') for i, s in enumerate(batch)]
++    if any(not r['text'] for r in rows):
++        raise ValueError('Empty translation')
++    with LOCK:
++        with CACHE.open('a', encoding='utf-8', newline='\n') as f:
++            for row in rows:
++                f.write(json.dumps(row, ensure_ascii=False) + '\n')
++    return len(rows)
++
++
++def main():
++    CACHE.parent.mkdir(exist_ok=True)
++    rows = [json.loads(x) for x in (ROOT / 'analysis/texts.jsonl').read_text('utf-8').splitlines()]
++    manual = json.loads((ROOT / 'translation/manual.json').read_text('utf-8'))
++    sources = sorted({r['text'] for r in rows if r['type'] in ('audio', 'cinematic')}, key=lambda x: (len(x), x))
++    sources = [s for s in sources if re.search('[A-Za-z]', s) and s not in manual]
++    cached = {}
++    if CACHE.exists():
++        for line in CACHE.read_text('utf-8').splitlines():
++            r = json.loads(line)
++            cached[r['source']] = r['text']
++    pending = [s for s in sources if s not in cached]
++    batches = []
++    batch, size = [], 0
++    for source in pending:
++        length = len(urllib.parse.quote(prepare(source)[0])) + 16
++        if batch and size + length > 7000:
++            batches.append(batch)
++            batch, size = [], 0
++        batch.append(source)
++        size += length
++    if batch:
++        batches.append(batch)
++    print(f'Unique sources={len(sources)} cached={len(cached)} pending={len(pending)} batches={len(batches)}', flush=True)
++    done = 0
++    errors = []
++    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as executor:
++        futures = {executor.submit(translate_batch, b): i for i, b in enumerate(batches)}
++        for f in concurrent.futures.as_completed(futures):
++            try:
++                done += f.result()
++                print(f'progress={done}/{len(pending)} batch={futures[f] + 1}/{len(batches)}', flush=True)
++            except Exception as exc:
++                errors.append(dict(batch=futures[f], error=str(exc)))
++                print(f'ERROR batch={futures[f]} {type(exc).__name__}: {exc}', flush=True)
++                if STOP.is_set():
++                    for future in futures:
++                        future.cancel()
++                    break
++    (ROOT / 'translation/translation_errors.json').write_text(json.dumps(errors, ensure_ascii=False, indent=2), encoding='utf-8')
++    print(f'Finished: translated={done} errors={len(errors)}', flush=True)
++    if errors:
++        raise SystemExit(1)
++
++
++if __name__ == '__main__':
++    main()
+diff --git a/tools/translate_offline.py b/tools/translate_offline.py
+new file mode 100644
+--- /dev/null
++++ b/tools/translate_offline.py
+@@ -0,0 +1,52 @@
++"""Translate remaining captions locally with the downloaded Argos model."""
++import json
++import os
++import re
++import sys
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(ROOT / 'tools/_deps'))
++import ctranslate2
++import sentencepiece
++
++ABBREVIATIONS = re.compile(r'\b(Dr|Mr|Mrs|Ms|St|Sgt|Lt|Cpl|Capt|Col|Gen|Pvt|Inc)\.', re.I)
++
++
++def split_sentences(source):
++    protected = ABBREVIATIONS.sub(lambda m: m.group(1) + 'ZZDOTZZ', source)
++    return [s.replace('ZZDOTZZ', '.').strip() for s in re.split(r'(?<=[.!?])\s+(?=[A-Z\"“])', protected) if s.strip()]
++
++
++def main():
++    os.chdir(ROOT)
++    path = ROOT / 'translation/draft_cache.jsonl'
++    cache = {r['source'] for r in map(json.loads, path.read_text('utf-8').splitlines())}
++    sources = sorted({r['text'] for r in map(json.loads, (ROOT / 'analysis/texts.jsonl').read_text('utf-8').splitlines()) if r['type'] == 'cinematic'} - cache)
++    model_dir = ROOT / 'tools/translation_model/translate-en_zh-1_9'
++    sp = sentencepiece.SentencePieceProcessor(model_proto=(model_dir / 'sentencepiece.model').read_bytes())
++    translator = ctranslate2.Translator(str((model_dir / 'model').relative_to(ROOT)), device='cpu', compute_type='int8', intra_threads=4)
++    items = [(i, sentence) for i, source in enumerate(sources) for sentence in split_sentences(source)]
++    results = {i: [] for i in range(len(sources))}
++    print(f'Local translation: {len(sources)} captions, {len(items)} sentence segments', flush=True)
++    for start in range(0, len(items), 32):
++        batch = items[start:start + 32]
++        translated = translator.translate_batch([sp.encode(text, out_type=str) for _, text in batch], beam_size=4, max_decoding_length=384)
++        for (idx, source), result in zip(batch, translated):
++            text = sp.decode(result.hypotheses[0]).replace('▁', ' ').strip()
++            if source[-1:] in '.!?':
++                text = text.rstrip('.!?。！？ ') + {'.': '。', '!': '！', '?': '？'}[source[-1]]
++            results[idx].append(text)
++        if start % 128 == 0:
++            print(f'Local sentence progress: {min(start + 32, len(items))}/{len(items)}', flush=True)
++    with path.open('a', encoding='utf-8', newline='\n') as output:
++        for i, source in enumerate(sources):
++            text = ''.join(results[i])
++            if not text:
++                raise ValueError(f'Empty local translation: {source}')
++            output.write(json.dumps(dict(source=source, text=text, method='offline_automatic_draft'), ensure_ascii=False) + '\n')
++    print(f'Local translation complete: {len(sources)} captions', flush=True)
++
++
++if __name__ == '__main__':
++    main()
+diff --git a/tools/review_drafts.py b/tools/review_drafts.py
+new file mode 100644
+--- /dev/null
++++ b/tools/review_drafts.py
+@@ -0,0 +1,37 @@
++"""Repair incomplete translations; record every draft needing further review."""
++import concurrent.futures
++import json
++import re
++import threading
++from pathlib import Path
++from translate_subtitles import ROOT, request
++
++LATIN_PHRASE = re.compile(r"[A-Za-z]{2,}(?:[ ,.;!?']+[A-Za-z]{2,}){1,}")
++
++
++def main():
++    cache = {r['source']: r['text'] for r in map(json.loads, (ROOT / 'translation/draft_cache.jsonl').read_text('utf-8').splitlines())}
++    path = ROOT / 'translation/repaired_cache.jsonl'
++    existing = {}
++    if path.exists():
++        existing = {r['source']: r['text'] for r in map(json.loads, path.read_text('utf-8').splitlines())}
++    pending = [s for s, t in cache.items() if (LATIN_PHRASE.search(t) or not re.search('[\u4e00-\u9fff]', t)) and s not in existing]
++    # Correct false radio "over" classification, and a few recurring idioms.
++    pending += [s for s in cache if re.search(r'\bover[.!?]?$', s, re.I) and not re.search(r'(?:[,;!?]|\.\s+)\s*over[.!?]?$', s, re.I) and s not in existing and s not in pending]
++    pending += [s for s in cache if any(term in s.lower() for term in ('d-code', 'hit and run', 'light it up', 'light him up', 'light them up', 'no dice')) and s not in existing and s not in pending]
++    print(f'Repairing {len(pending)} incomplete or ambiguous first-pass translations', flush=True)
++    count = 0
++    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as executor:
++        futures = {executor.submit(request, s): s for s in pending}
++        for f in concurrent.futures.as_completed(futures):
++            source = futures[f]
++            text = f.result().strip()
++            with path.open('a', encoding='utf-8', newline='\n') as out:
++                out.write(json.dumps(dict(source=source, text=text, method='repaired_draft'), ensure_ascii=False) + '\n')
++            count += 1
++            if count % 50 == 0 or count == len(pending):
++                print(f'Repaired {count}/{len(pending)}', flush=True)
++
++
++if __name__ == '__main__':
++    main()
+diff --git a/tools/update_legal_text.py b/tools/update_legal_text.py
+new file mode 100644
+--- /dev/null
++++ b/tools/update_legal_text.py
+@@ -0,0 +1,153 @@
++"""Update the two legal notice strings in the existing patched art archive."""
++from __future__ import annotations
++
++import hashlib
++import json
++import shutil
++import struct
++import os
++from pathlib import Path
++
++from audit_resources import Archive, decompress, parse_bibles
++from build_patch import rebuild, rewrite_bibles, verify
++from swf_fonts import extend_fonts, font_coverage
++
++ROOT = Path(__file__).resolve().parents[1]
++PACKAGE = ROOT / '补全测试版'
++ART = PACKAGE / 'art.rcf'
++GAME = Path(os.environ.get('PROTOTYPE_GAME_DIR', str(ROOT / 'private-game')))
++FONT_MEMBER = 'art/hud/fonts_latin.gfx'
++BIBLE_MEMBER = 'art/hud/fe_textbible.p3d.rz'
++KEYS = ('LEGALTEXTRADICAL', 'LEGALTEXTRADICAL_WIN32')
++TEXT = ('虐杀原形汉化由3DM工作室(WWW.3DMGAME.NET)出品，未经动视允许禁止商用；'
++        '本版由B站UP主【风流调傥你杰森】使用AI技术补全汉化，仅供非商用学习交流，'
++        '风险自负，禁止倒卖，喜欢请支持正版。感谢粉丝赞助的AI额度。')
++
++
++def sha256(path: Path) -> str:
++    with path.open('rb') as f:
++        return hashlib.file_digest(f, 'sha256').hexdigest()
++
++
++def make_rz(original: bytes, decoded: bytes) -> bytes:
++    import zlib
++    header = bytearray(original[:16])
++    struct.pack_into('<I', header, 8, len(decoded))
++    return bytes(header) + zlib.compress(decoded, 9)
++
++
++def main():
++    if not ART.exists():
++        raise FileNotFoundError(ART)
++    arc = Archive(ART)
++    lookup = {e.name: e for e in arc.entries}
++    legal_entry = lookup[BIBLE_MEMBER]
++    font_entry = lookup[FONT_MEMBER]
++    before_art_hash = sha256(ART)
++    backup = PACKAGE / f'art.rcf.before_legal_edit_{before_art_hash[:12]}'
++    if not backup.exists():
++        shutil.copy2(ART, backup)
++    if sha256(backup) != before_art_hash:
++        raise ValueError('Legal-edit backup hash mismatch')
++
++    original_rz = arc.read(legal_entry)
++    original_p3d = decompress(original_rz)
++    mapping = {key: TEXT for key in KEYS}
++    changed_p3d = rewrite_bibles(original_p3d, mapping)
++    rows = [r for r in parse_bibles(changed_p3d)
++            if r['language'] == 'english' and r['key'] in KEYS]
++    if {r['key']: r['text'] for r in rows} != mapping:
++        raise ValueError('Legal text did not round-trip before archive rebuild')
++
++    original_font = arc.read(font_entry)
++    required = set(map(ord, TEXT))
++    extended_font, font_report = extend_fonts(
++        original_font, required, ROOT / 'tools/font_source/NotoSansSC.ttf')
++    coverage = font_coverage(extended_font)
++    for name, codes in coverage.items():
++        if name != 'PrototypeDigital' and required - codes - {9, 10, 13}:
++            raise ValueError(f'Font still lacks required characters: {name}')
++
++    edits = {
++        BIBLE_MEMBER: make_rz(original_rz, changed_p3d),
++        FONT_MEMBER: extended_font,
++    }
++    output = PACKAGE / 'art.rcf.legal-building'
++    rebuild(arc, output, edits)
++    rebuilt = Archive(output)
++    rebuilt_lookup = {e.name: e for e in rebuilt.entries}
++    legal_after = decompress(rebuilt.read(rebuilt_lookup[BIBLE_MEMBER]))
++    legal_rows = [r for r in parse_bibles(legal_after)
++                  if r['language'] == 'english' and r['key'] in KEYS]
++    if {r['key']: r['text'] for r in legal_rows} != mapping:
++        raise ValueError('Legal text did not round-trip from rebuilt archive')
++    if rebuilt.read(rebuilt_lookup[FONT_MEMBER]) != edits[FONT_MEMBER]:
++        raise ValueError('Font bytes did not round-trip from rebuilt archive')
++    output.replace(ART)
++
++    # Re-read the final artifact and verify all untouched members byte-for-byte.
++    final_arc = Archive(ART)
++    checks = verify(Archive(backup), ART, edits, {})
++    report_path = PACKAGE / 'verification.json'
++    report = json.loads(report_path.read_text('utf-8'))
++    report['legal_notice'] = {
++        'keys': list(KEYS),
++        'text': TEXT,
++        'plain_text_url': 'WWW.3DMGAME.NET',
++        'font_report': font_report,
++        'previous_patched_sha256': before_art_hash,
++    }
++    report['archives']['art.rcf']['patched_sha256'] = sha256(ART)
++    report['archives']['art.rcf']['size'] = ART.stat().st_size
++    report['archives']['art.rcf']['changed_members_verified'] = 2
++    report['archives']['art.rcf']['unchanged_members_verified'] = len(final_arc.entries) - 2
++    for name, item in font_report.items():
++        if name in report['fonts']:
++            report['fonts'][name].update({
++                'original_glyphs': report['fonts'][name]['original_glyphs'],
++                'added_glyphs': report['fonts'][name]['added_glyphs'] + item['added_glyphs'],
++                'total_glyphs': item['total_glyphs'],
++            })
++    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
++
++    # If the current game has this package's previous art, update only art.rcf.
++    game_art = GAME / 'art.rcf'
++    if game_art.exists() and sha256(game_art) == before_art_hash:
++        game_backup = PACKAGE / 'art.rcf.game-before-legal-edit'
++        if not game_backup.exists():
++            shutil.copy2(game_art, game_backup)
++        shutil.copy2(ART, game_art)
++        if sha256(game_art) != sha256(ART):
++            raise ValueError('Game art copy hash mismatch')
++        record_path = GAME / '汉化补全安装记录.json'
++        if record_path.exists():
++            record = json.loads(record_path.read_text('utf-8-sig'))
++            if 'art.rcf' in record.get('archives', {}):
++                record['archives']['art.rcf']['patched_sha256'] = sha256(ART)
++                record['archives']['art.rcf']['size'] = ART.stat().st_size
++                record['legal_notice'] = report['legal_notice']
++                record_path.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding='utf-8')
++        installed = True
++    else:
++        installed = False
++
++    (PACKAGE / 'legal_notice_update.json').write_text(json.dumps({
++        'keys': list(KEYS),
++        'text': TEXT,
++        'package_art_sha256': sha256(ART),
++        'package_art_size': ART.stat().st_size,
++        'previous_package_art_sha256': before_art_hash,
++        'installed_to_game': installed,
++        'verification': checks,
++    }, ensure_ascii=False, indent=2), encoding='utf-8')
++    print(json.dumps({
++        'text': TEXT,
++        'package_art_sha256': sha256(ART),
++        'installed_to_game': installed,
++        'verification': checks,
++        'font_report': font_report,
++    }, ensure_ascii=False, indent=2))
++
++
++if __name__ == '__main__':
++    main()
