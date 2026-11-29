@@ -1,117 +1,1705 @@
 {
-  "repository": "J8rody/prototype-android-cn-enhancements",
-  "publication_date": "2026-11-20",
-  "scope": "source patches, build scripts, documentation and license notices only",
-  "checks": {
-    "all_files_utf8_text": true,
-    "blocked_binary_and_secret_extensions_absent": true,
-    "credential_marker_scan": "passed",
-    "patches_applied_to_clean_baselines": true,
-    "patched_file_hashes_match": true,
-    "python_syntax_files": 10,
-    "powershell_syntax_files": 2
-  },
+  "version": "0.67",
   "files": [
     {
+      "path": ".gitattributes",
+      "bytes": 181,
+      "sha256": "744e61e0a9bb15aec68c0ac00c5d7d7e336e2255c05927842a244a82dacbd820"
+    },
+    {
       "path": ".gitignore",
-      "size": 263,
-      "sha256": "c1d9142e913ea5246cd7b64bf5fe79aad19baec4af1346e7eae7879d9b92d6ed"
+      "bytes": 411,
+      "sha256": "984663653cb0b8bba2d26eeb67606e45f96fd6debc8f67890d61ec795345da48"
     },
     {
       "path": "AI_FRAME_GENERATION_WORKFLOW.md",
-      "size": 13572,
+      "bytes": 13572,
       "sha256": "ad31972a090bc83ff6b48357da0e2d9528d07e0f6ee57353e73e99cb4176fea0"
     },
     {
+      "path": "android/AndroidManifest.xml",
+      "bytes": 3855,
+      "sha256": "db8289a4c11f6f6aa6b2a17362516f6a4d6a0189ef334ed4d56399c32b108225"
+    },
+    {
+      "path": "android/build-apk.sh",
+      "bytes": 3289,
+      "sha256": "f1f800906d635e9aef1e7da5532d59522d2eea812c275ec02e441ec0d106648c"
+    },
+    {
+      "path": "android/build-deps.sh",
+      "bytes": 3300,
+      "sha256": "2a482a35d085d9a26473f3faebace0d41d8ca8e14011c8f8b686115b2c15d7d7"
+    },
+    {
+      "path": "android/build-turnip.sh",
+      "bytes": 4570,
+      "sha256": "f5efcfb8cc49028f057442a69fb89ac27e700737bdf41cd66db92246c8cc1457"
+    },
+    {
+      "path": "android/build_archive_import.ps1",
+      "bytes": 3328,
+      "sha256": "a50e0d8cc1c10f399d156706f9f65c9f2a367ad5e444c67b65d3cf1fd63e633c"
+    },
+    {
+      "path": "android/icon-512.png.base64",
+      "bytes": 134289,
+      "sha256": "9b4d21036120ff0a46021ddd5955161945f766d74fb85c25d8b4f7ea23203b6f"
+    },
+    {
+      "path": "android/java/bin/mt/file/content/MTDataFilesProvider.java",
+      "bytes": 19981,
+      "sha256": "ec5af561812ca934c7a3fb53cc325431626949a474b5cc7c3593f0caf7161d76"
+    },
+    {
+      "path": "android/java/bin/mt/file/content/MTDataFilesWakeUpActivity.java",
+      "bytes": 301,
+      "sha256": "b5ab17e9898436e40012c9601b83006af953c793aa8fd2d386ec29eb22d4b0a3"
+    },
+    {
+      "path": "android/java/com/protore/game/AdaptiveSettingsPanel.java",
+      "bytes": 42561,
+      "sha256": "23b15c838b3cc9b634154d6e1fa870a5953889e1a93f9563d88ccf44ecdd7442"
+    },
+    {
+      "path": "android/java/com/protore/game/AudioBufferConfig.java",
+      "bytes": 643,
+      "sha256": "39d768c12c9430641261642ef511192a7f52971d9c9f5fb3c18bc672bba607c8"
+    },
+    {
+      "path": "android/java/com/protore/game/AutoTouchMode.java",
+      "bytes": 1572,
+      "sha256": "cf5207cc0fb40f31c1db7cea3f174b2b2917b6e83dbcf93e84c213028a98b0da"
+    },
+    {
+      "path": "android/java/com/protore/game/ButtonPressAnimation.java",
+      "bytes": 1544,
+      "sha256": "638a68ae9575fd8be5b0bbf1c25299955c5c46dddd61bc4f1f0631cbcca6b77a"
+    },
+    {
+      "path": "android/java/com/protore/game/CameraRestoreTimer.java",
+      "bytes": 862,
+      "sha256": "662b166c7bce31aa356197459f22b33e4f45d37151ca633ffde42721f42b8f21"
+    },
+    {
+      "path": "android/java/com/protore/game/CheatBridge.java",
+      "bytes": 2012,
+      "sha256": "e786f3b1bd226dc21cada636e476ed1b523859219c01a5aa924d91d2581c5ee1"
+    },
+    {
+      "path": "android/java/com/protore/game/CheatState.java",
+      "bytes": 3632,
+      "sha256": "1d2ca8da0924f74d9be9af39182e1113002225ba3ca10f1e758985fc12e59f2b"
+    },
+    {
+      "path": "android/java/com/protore/game/EdgeSprintHaptics.java",
+      "bytes": 4353,
+      "sha256": "32c238ffac7ae0fef91f80986fea8a29e0476f9b444003e567d3efabe11f283b"
+    },
+    {
+      "path": "android/java/com/protore/game/EngineGrabPrompt.java",
+      "bytes": 719,
+      "sha256": "1df831e411b47e995df5d28d178497bfca6e90901a11473c8c5712c3f61f660b"
+    },
+    {
+      "path": "android/java/com/protore/game/EngineUiMode.java",
+      "bytes": 357,
+      "sha256": "e91547a649ffc5e0836f170ffacb1300e6687d7f4bd6158aa0fe5903b56050cf"
+    },
+    {
+      "path": "android/java/com/protore/game/GameArchiveImport.java",
+      "bytes": 5503,
+      "sha256": "a9d4255484c42dbf2db3205cc2affab55d0f55f7e9e6496fb2be47384ce07538"
+    },
+    {
+      "path": "android/java/com/protore/game/GraphicsStartupRecovery.java",
+      "bytes": 6259,
+      "sha256": "539722fa6c69455fe5b4fe6450396acb51d571a76e60034e2cedc4e514e75506"
+    },
+    {
+      "path": "android/java/com/protore/game/LauncherArchive.java",
+      "bytes": 15950,
+      "sha256": "05ffe4eeb1050eb47fed7836dcf4c4eaf2eeb6a370d1e74516d21bcb8d129f60"
+    },
+    {
+      "path": "android/java/com/protore/game/LauncherRadarTask.java",
+      "bytes": 2261,
+      "sha256": "83d89a4e22def1eeab2491c0688e956ad30a2b12c06bd6a84843d40b992d7e47"
+    },
+    {
+      "path": "android/java/com/protore/game/MultiArchive.java",
+      "bytes": 8090,
+      "sha256": "2c86b56cf524e0a2714b153c17dd8fd14e237e9288db738b56e4e0b75e44c41e"
+    },
+    {
+      "path": "android/java/com/protore/game/NativeArchive.java",
+      "bytes": 1691,
+      "sha256": "cc6eecd08eb9e36ceb95a607d2d6cec25e22afdedac5d7c92417b2fd4f96aed0"
+    },
+    {
+      "path": "android/java/com/protore/game/ProtoActivity.java",
+      "bytes": 16887,
+      "sha256": "d32a2404166ce844d5de8dd9586956dc6e3df6294b6f8363c5b7d102d028fb85"
+    },
+    {
+      "path": "android/java/com/protore/game/ProtoSurface.java",
+      "bytes": 991,
+      "sha256": "97738666cd3628bf9f1d42bee9232841dba54d77f7f1291c160b234cd84e2d8b"
+    },
+    {
+      "path": "android/java/com/protore/game/PrototypeButtonPainter.java",
+      "bytes": 9510,
+      "sha256": "a2cf9c79e4ece567b1c1332085f564e61d09e014efa9411ce29f7b9d6f4f8488"
+    },
+    {
+      "path": "android/java/com/protore/game/RadarArchivePatch.java",
+      "bytes": 17369,
+      "sha256": "b9b474a2d332ecd71a4d0b9b7ee5eabfa1189874769d04314f792dd3f3bd8b79"
+    },
+    {
+      "path": "android/java/com/protore/game/RadarHudLayout.java",
+      "bytes": 4720,
+      "sha256": "d6ba7983e310a26ea0fd920273876777c6505e5cb2d1ca0617b2d3102e17bb36"
+    },
+    {
+      "path": "android/java/com/protore/game/RadarPositionConfig.java",
+      "bytes": 994,
+      "sha256": "e35397096c8066763f741188d63d4b222dae11dfcb193bca8e35428ca32eb47a"
+    },
+    {
+      "path": "android/java/com/protore/game/SetupActivity.java",
+      "bytes": 61066,
+      "sha256": "77c983b6565a76122f1cd680f187f9739fcba29d67a7fb65e9d9bb93859263c2"
+    },
+    {
+      "path": "android/java/com/protore/game/StartupLogoConfig.java",
+      "bytes": 504,
+      "sha256": "80a4d33d0f0cdad7d2cff24584dc8a9aea5ef3b6be46193dfce587746cfcb077"
+    },
+    {
+      "path": "android/java/com/protore/game/TouchCameraRouter.java",
+      "bytes": 5260,
+      "sha256": "a3e95e09a9550a119bbc25b1bc0ffa04747d5d6eb73343522a3df87869c44209"
+    },
+    {
+      "path": "android/java/com/protore/game/TouchControls.java",
+      "bytes": 137050,
+      "sha256": "3aae269f034fa1c6e11ebffbd4ca7c378dfdccee01ac094bf089f52113e78e7e"
+    },
+    {
+      "path": "android/java/com/protore/game/TouchIdleFade.java",
+      "bytes": 1292,
+      "sha256": "580441a8ba015d8acd4abcc054607db810afd9ca678b5e3fea1d8890def95f50"
+    },
+    {
+      "path": "android/java/com/protore/game/TouchKeyCatalog.java",
+      "bytes": 10541,
+      "sha256": "54ea33bb8cfebbb535fd22c496dc5c7d3c8003527551f71a6b6a977cd23308b3"
+    },
+    {
+      "path": "android/java/com/protore/game/TouchKeySequenceRunner.java",
+      "bytes": 2802,
+      "sha256": "918dd6816169d181432510a9043a2ecb071faddb0df671bd6b72bf413bf3e493"
+    },
+    {
+      "path": "android/patches/dxvk-android.patch",
+      "bytes": 53263,
+      "sha256": "51d6ee1e7a41ca94c47bf72afd9a11da340d3d9b3b1e858bb855c2155da029b2"
+    },
+    {
+      "path": "android/patches/faudio-low-latency.patch",
+      "bytes": 3516,
+      "sha256": "14dd70ceb0106ec22f9f56176f3968280628a3d929187a3087e1d6276f4d667c"
+    },
+    {
+      "path": "android/patches/faudio-paced-mixer.patch",
+      "bytes": 7874,
+      "sha256": "9f713239d5608ccfe140261a33c9c16574b391e3964c48aa772ea954f4312e80"
+    },
+    {
+      "path": "android/patches/faudio-paced-policy.h",
+      "bytes": 1024,
+      "sha256": "c3960281df3659c9e403197a0a534909eca29088f546b30a642c74a7933392d1"
+    },
+    {
+      "path": "android/patches/sdl2-aaudio-blocking-write.patch",
+      "bytes": 759,
+      "sha256": "573d5739d78807172b9c3297522e7026c6b4f83ba78c351209b3ada8f5fc5d83"
+    },
+    {
+      "path": "android/protore.ini.example",
+      "bytes": 1306,
+      "sha256": "d38aadc2499572bbea74b0d77f73a089aa9178ab167bd1f3e359210795f1f71c"
+    },
+    {
+      "path": "android/res/mipmap-anydpi-v26/ic_launcher.xml",
+      "bytes": 253,
+      "sha256": "63d58bee1ebd17bba3371ae1fee8e8fab01c4104ef5c29dd129fdc468836407a"
+    },
+    {
+      "path": "android/res/mipmap-hdpi/ic_launcher.png.base64",
+      "bytes": 4741,
+      "sha256": "2a38be6d6f49c1ea2c21c21596432d2d04065aa9beaab0609952526587aeb556"
+    },
+    {
+      "path": "android/res/mipmap-hdpi/ic_launcher_bg.png.base64",
+      "bytes": 433,
+      "sha256": "5f9e8c3be2f07b3f6c7117da4c53ce454ecb0b3e2dc641451ad07e0f988dd962"
+    },
+    {
+      "path": "android/res/mipmap-hdpi/ic_launcher_fg.png.base64",
+      "bytes": 8933,
+      "sha256": "a775a183c5402a8eb59f428a71531a61c52e90e282a9be63fee9d835cc6e27b1"
+    },
+    {
+      "path": "android/res/mipmap-mdpi/ic_launcher.png.base64",
+      "bytes": 2577,
+      "sha256": "649cb9110aa6cf15ccf896894be3adcb9a5a0392f366c84270d0aa4af3e81848"
+    },
+    {
+      "path": "android/res/mipmap-mdpi/ic_launcher_bg.png.base64",
+      "bytes": 289,
+      "sha256": "cd5fb88327f9f4886cb52046260235b2dfe25e093912f2a1768648931f37f118"
+    },
+    {
+      "path": "android/res/mipmap-mdpi/ic_launcher_fg.png.base64",
+      "bytes": 4805,
+      "sha256": "6e0ea8f434faaa0daa7261e0ca4711689a62d144aa04bca41928eb17f6b3f6e1"
+    },
+    {
+      "path": "android/res/mipmap-xhdpi/ic_launcher.png.base64",
+      "bytes": 7425,
+      "sha256": "4395cdf5562cd582ecedfc3163787adb4a8dfd6678bd8806f0ad8a479eac6472"
+    },
+    {
+      "path": "android/res/mipmap-xhdpi/ic_launcher_bg.png.base64",
+      "bytes": 625,
+      "sha256": "2f84a0556114aa9f7c8e3ca58dcd179815a26c80681788a99f11db821ed05058"
+    },
+    {
+      "path": "android/res/mipmap-xhdpi/ic_launcher_fg.png.base64",
+      "bytes": 14361,
+      "sha256": "326d72da5dde469a90c08564a5a06da5347b8bcc6ccdd62d79ce12b332c1f8a5"
+    },
+    {
+      "path": "android/res/mipmap-xxhdpi/ic_launcher.png.base64",
+      "bytes": 14397,
+      "sha256": "b512c973e5cfb7da2adc2feadb4c4f03329050904de544a74aca91694ce483a1"
+    },
+    {
+      "path": "android/res/mipmap-xxhdpi/ic_launcher_bg.png.base64",
+      "bytes": 1013,
+      "sha256": "359a4b157b6a42a4989fbbd8653d6555bc8b892ed62abb3b7513042b957ec4ca"
+    },
+    {
+      "path": "android/res/mipmap-xxhdpi/ic_launcher_fg.png.base64",
+      "bytes": 28517,
+      "sha256": "8fab330d3f08b25295401521774537e7108737e4b8feeacfdf3374d175bfdd0a"
+    },
+    {
+      "path": "android/res/mipmap-xxxhdpi/ic_launcher.png.base64",
+      "bytes": 23049,
+      "sha256": "8b97612a144b096a70487b8d8590349be5c481702da9a9d886a326eedd69efd2"
+    },
+    {
+      "path": "android/res/mipmap-xxxhdpi/ic_launcher_bg.png.base64",
+      "bytes": 1565,
+      "sha256": "9de5d809e2b77c97c768176aa89125e09fcb865c459693a71583d7bc99828d1a"
+    },
+    {
+      "path": "android/res/mipmap-xxxhdpi/ic_launcher_fg.png.base64",
+      "bytes": 44697,
+      "sha256": "94fbbafdc7ea60fa6a679475957951a1a8ff92a4f3d70a23b12d3a274b2b33b9"
+    },
+    {
+      "path": "android/tests/com/protore/game/CheatBridgeStateTest.java",
+      "bytes": 1553,
+      "sha256": "3885a17291dd66e66132dc8b1682caf8c0273d0af82a47779428b4dc3b618b10"
+    },
+    {
+      "path": "android/tests/com/protore/game/GraphicsStartupRecoveryTest.java",
+      "bytes": 8043,
+      "sha256": "d5d87c059b5d5d480819c96bb0b83c5f0bab0e0e6cdaa117870e00add0ed56ec"
+    },
+    {
+      "path": "android/tests/com/protore/game/LauncherArchiveTest.java",
+      "bytes": 4664,
+      "sha256": "c8113242f8f14c83ba470e7a909ca1f8bad5979d9d87b5eb7c2bceddd172df1b"
+    },
+    {
+      "path": "android/tests/com/protore/game/LauncherRadarTaskTest.java",
+      "bytes": 7804,
+      "sha256": "891df9ef3d176c044bd38ced02db8ad54db8acc727fa632384a10773e7bfb29b"
+    },
+    {
+      "path": "android/tests/com/protore/game/MultiArchiveImportTest.java",
+      "bytes": 17113,
+      "sha256": "8ee049094959c16f849cb959a04b18abcad5479a89377e17149d5bc29602002e"
+    },
+    {
+      "path": "android/tests/com/protore/game/RadarArchivePatchTest.java",
+      "bytes": 13166,
+      "sha256": "01d726307fa713e27bcb737c36e0b304b18f9242486c5066e97468be6e1f8908"
+    },
+    {
+      "path": "android/tests/com/protore/game/SettingsTestDriver.java",
+      "bytes": 3073,
+      "sha256": "25d74db2b2fdead1420bab643fb773fac5c70a08c064f3db029e9a29dba9a9a1"
+    },
+    {
+      "path": "android/tests/com/protore/game/TouchCameraRouterTest.java",
+      "bytes": 11719,
+      "sha256": "7a2df0d6907bb3c87404ecc37ddf6a1028ab0b80e12026e7562faeefc716ce03"
+    },
+    {
+      "path": "android/tests/com/protore/game/TouchControlsAdaptiveSettingsTest.java",
+      "bytes": 11026,
+      "sha256": "80818c0d7c8e40e211d1367565fa73cee9e724c6057aeb638d9941a044b05888"
+    },
+    {
+      "path": "android/tests/com/protore/game/TouchControlsAudioBufferTest.java",
+      "bytes": 5712,
+      "sha256": "efda6fc89ed36302e3d7d48260fa613449e17aec35f3e6ee6e343dc5d9ffb6b6"
+    },
+    {
+      "path": "android/tests/com/protore/game/TouchControlsAutoModeTest.java",
+      "bytes": 10740,
+      "sha256": "ac9360d6a8bfe3a642401daa2748bd005e5ebdc82373c0726242f52ebab8bff7"
+    },
+    {
+      "path": "android/tests/com/protore/game/TouchControlsBatch2Test.java",
+      "bytes": 25908,
+      "sha256": "1fafb39e8ece1a4a41101f831f399b225dde97e8244ba395dd224a451b7f8776"
+    },
+    {
+      "path": "android/tests/com/protore/game/TouchControlsBlueTest.java",
+      "bytes": 3113,
+      "sha256": "aad185a13316668028355fa592589efab4f0c32fa1e7299330bf2fe29a862fd7"
+    },
+    {
+      "path": "android/tests/com/protore/game/TouchControlsButtonAnimationTest.java",
+      "bytes": 6319,
+      "sha256": "074e6cda1c2609cb152ba36337203cbb05769ca9948f600ac9f2ff507c83f3b0"
+    },
+    {
+      "path": "android/tests/com/protore/game/TouchControlsCameraRestoreTest.java",
+      "bytes": 19845,
+      "sha256": "3cf59b45f9117956381dd230ea1dd1123aa4ae3909fde5107e40063ebb55eac6"
+    },
+    {
+      "path": "android/tests/com/protore/game/TouchControlsCheatRuntimeTest.java",
+      "bytes": 6682,
+      "sha256": "00fcb5bc860fcbbbce79449247d80b6288ffa1029a690ed27237cb79adcc6cf5"
+    },
+    {
+      "path": "android/tests/com/protore/game/TouchControlsCheatsTest.java",
+      "bytes": 4144,
+      "sha256": "363b4abb5ed46368d8e51e048f9ce2faca3e4e2dfcdf2435d89a3eaf60878fd7"
+    },
+    {
+      "path": "android/tests/com/protore/game/TouchControlsCompactEditorTest.java",
+      "bytes": 5553,
+      "sha256": "b43c227bb11d0282d553f11ed2dd8a1118b7a1ec1488dcc648a36cfa5ec3c368"
+    },
+    {
+      "path": "android/tests/com/protore/game/TouchControlsCustomButtonsTest.java",
+      "bytes": 24418,
+      "sha256": "364633e76db50967df283a536aaa34bf1a4576e1af7455438a27b41b36020335"
+    },
+    {
+      "path": "android/tests/com/protore/game/TouchControlsDualSettingsTest.java",
+      "bytes": 10622,
+      "sha256": "158fc5000313b4d7bcb9cde907c1712cdbdd6106da3e376fdb065d9a9db95663"
+    },
+    {
+      "path": "android/tests/com/protore/game/TouchControlsGammaConfigTest.java",
+      "bytes": 8727,
+      "sha256": "294d39ce37a37cc1dce1b02bb923066ecf3069dd72d9a095888336264db8d543"
+    },
+    {
+      "path": "android/tests/com/protore/game/TouchControlsGearAndNamesTest.java",
+      "bytes": 10519,
+      "sha256": "9a93a5adb42125d1280312a616a885a3ee64585bd7d5fb713cdc7921a1c67d9a"
+    },
+    {
+      "path": "android/tests/com/protore/game/TouchControlsGrabPromptTest.java",
+      "bytes": 12701,
+      "sha256": "c0f11998656be43e0c6c3b3d44dfc24d710d005bae975fdaa3d5ac28c417aee5"
+    },
+    {
+      "path": "android/tests/com/protore/game/TouchControlsHudStyleTest.java",
+      "bytes": 4152,
+      "sha256": "823e3342632b44ba270dae75fe4fadd944c26c0ae57e55a7043c43751b636c4f"
+    },
+    {
+      "path": "android/tests/com/protore/game/TouchControlsIdleHideTest.java",
+      "bytes": 6545,
+      "sha256": "f9a5aaa557dd754beac467d865a696d7f7ab552a30dc32d44cd9434f85299d1b"
+    },
+    {
+      "path": "android/tests/com/protore/game/TouchControlsIdleTimerTest.java",
+      "bytes": 2754,
+      "sha256": "01d635049266ec2391cde77a9c59b090a13e276b698b55068a3d7a159da236d7"
+    },
+    {
+      "path": "android/tests/com/protore/game/TouchControlsInputTest.java",
+      "bytes": 16335,
+      "sha256": "81c329a80b1d1ab861d04204600c096aebc22cac99f25ff845ec2a68af935d54"
+    },
+    {
+      "path": "android/tests/com/protore/game/TouchControlsMenuScrollTest.java",
+      "bytes": 8083,
+      "sha256": "13ca2f24f3141110849fb02ead2f0a4cbc273933865220ad6cd92976c70a5173"
+    },
+    {
+      "path": "android/tests/com/protore/game/TouchControlsPanelSnapshotTest.java",
+      "bytes": 8756,
+      "sha256": "fd3a8e8ebeb706d73ab2a965f753894c0f540dc5659babc62c01effb0b079aab"
+    },
+    {
+      "path": "android/tests/com/protore/game/TouchControlsRadarConfigTest.java",
+      "bytes": 2349,
+      "sha256": "0348a92133025e63eb7cc531e0bb93adb5a61d58bd5270d2f94c186bbc04816d"
+    },
+    {
+      "path": "android/tests/com/protore/game/TouchControlsSplitSpeedsTest.java",
+      "bytes": 5159,
+      "sha256": "f9ec7e6a16dd1de93c8a79ac9f7db8a5cab405e44bc17320450738709b7d7d5c"
+    },
+    {
+      "path": "android/tests/com/protore/game/TouchControlsSprintHapticsCompatibilityTest.java",
+      "bytes": 8053,
+      "sha256": "97f056fb240147fcdcd4db48eba37bf61a4420805bb31cc3b1a0ea0a73ced50e"
+    },
+    {
+      "path": "android/tests/com/protore/game/TouchControlsSprintHapticsTest.java",
+      "bytes": 12919,
+      "sha256": "647ba78d7678e2e002933b10e7fcb30210a3d7979c85ecd2e7c550b01bd31693"
+    },
+    {
+      "path": "android/tests/com/protore/game/TouchControlsStartupLogoTest.java",
+      "bytes": 4757,
+      "sha256": "d6257608004dc0094621e025f7f4f76810ec2f818e0f8c94ced126f9f5b1ec3e"
+    },
+    {
+      "path": "android/tests/com/protore/game/TouchControlsSystemBackTest.java",
+      "bytes": 3843,
+      "sha256": "64b205f74c315c3b4eb7b010c114daa94b15bbf4e0c28fdb95fc39d445bc0a0c"
+    },
+    {
+      "path": "android/tests/com/protore/game/TouchKeyCatalogTest.java",
+      "bytes": 3406,
+      "sha256": "22e9826b9a30889eadb12a42982eb93fc53b7e41bbde60dbafd3e46da95f3007"
+    },
+    {
+      "path": "android/tests/com/protore/game/TouchKeySequenceRunnerTest.java",
+      "bytes": 4203,
+      "sha256": "8707513eab974bfb4e1b8ebd06ac1ea8533d71bf72d29cbcc61eed672c9a2f34"
+    },
+    {
+      "path": "android/tests/jvm-stubs/android/content/ContentResolver.java",
+      "bytes": 133,
+      "sha256": "debc7a3132742d772648a4d12dfc8f8d8d4805d0ab098200921ca0043da78ff3"
+    },
+    {
+      "path": "android/tests/jvm-stubs/android/content/Context.java",
+      "bytes": 1850,
+      "sha256": "8cd337a597c7ef5c6deb3b250478bcefcaade5786cf3c1321e3658e991a2295f"
+    },
+    {
+      "path": "android/tests/jvm-stubs/android/content/res/Resources.java",
+      "bytes": 171,
+      "sha256": "7a4b78fbe95bb15aaee6d3de3a76e3e10a6a1726be0c4321dfa3bf02694dae6d"
+    },
+    {
+      "path": "android/tests/jvm-stubs/android/graphics/Bitmap.java",
+      "bytes": 435,
+      "sha256": "faef366e2e8f0d0c9178ee2d451c0052c33a8943a51bdb550307cb2c98e9735a"
+    },
+    {
+      "path": "android/tests/jvm-stubs/android/graphics/BitmapFactory.java",
+      "bytes": 430,
+      "sha256": "fea62a069d67bb52953d0b022b96f7d2a77f5c35aa313eb29bab3be05990e48d"
+    },
+    {
+      "path": "android/tests/jvm-stubs/android/graphics/BlurMaskFilter.java",
+      "bytes": 178,
+      "sha256": "47eb6d34190fd11df3b61ae6768faf537d72f8c5b6884cc801f1f3fa91b60e6e"
+    },
+    {
+      "path": "android/tests/jvm-stubs/android/graphics/Canvas.java",
+      "bytes": 2650,
+      "sha256": "f5ae70a889dbfd84edcf20b4a2ca2621f29e642eef3895690c01ed42050addd6"
+    },
+    {
+      "path": "android/tests/jvm-stubs/android/graphics/Color.java",
+      "bytes": 346,
+      "sha256": "2724db12959a2cde4113a65dff4184f842b06210f61d07f6494dd8046d92f3db"
+    },
+    {
+      "path": "android/tests/jvm-stubs/android/graphics/MaskFilter.java",
+      "bytes": 53,
+      "sha256": "bfbdd66cc59045059a45a3b0500d81242aea87ef48126c4e1c1da9ed30293fe0"
+    },
+    {
+      "path": "android/tests/jvm-stubs/android/graphics/Paint.java",
+      "bytes": 1771,
+      "sha256": "9a5b36a8771796d301362a1e6164e47820f4c29e0c97814698c1294ad29f60b7"
+    },
+    {
+      "path": "android/tests/jvm-stubs/android/graphics/Path.java",
+      "bytes": 910,
+      "sha256": "93967ed0f55e839faef62e3b97006b4153781cbcec7239dd1dad279d82b0e15e"
+    },
+    {
+      "path": "android/tests/jvm-stubs/android/graphics/RadialGradient.java",
+      "bytes": 391,
+      "sha256": "ae396b31f327265c3be0a24f3976206764bca738d54228214caeb249d827637f"
+    },
+    {
+      "path": "android/tests/jvm-stubs/android/graphics/RectF.java",
+      "bytes": 596,
+      "sha256": "5f5b8f243888142d47ff1216964b12978d62b80b4ef8a3ee2c42ba1cd360e1a6"
+    },
+    {
+      "path": "android/tests/jvm-stubs/android/graphics/Shader.java",
+      "bytes": 102,
+      "sha256": "310df81fa6e1053a43ad6a2f5617a504c6032dc9a1a4fc4532c1bc387a8c4213"
+    },
+    {
+      "path": "android/tests/jvm-stubs/android/graphics/Typeface.java",
+      "bytes": 162,
+      "sha256": "a9cb3fd0b7f619c544f73d3d8d91758ef2e159b7321f09fdfe435f9b12e5bb52"
+    },
+    {
+      "path": "android/tests/jvm-stubs/android/media/AudioAttributes.java",
+      "bytes": 710,
+      "sha256": "b63bc3b16eb2aa140f236b1de3706355e358dec0a4b73ba27deafedf1ee2105f"
+    },
+    {
+      "path": "android/tests/jvm-stubs/android/os/Build.java",
+      "bytes": 123,
+      "sha256": "271b7ec4b4c5bbebe724a37ee660e2c4e53d9cc6e9df8b73699b5945a0f74b74"
+    },
+    {
+      "path": "android/tests/jvm-stubs/android/os/SystemClock.java",
+      "bytes": 137,
+      "sha256": "17ee80ea2d188d1971c53bba4cb6d5a4f685fc73a592630095b4bac0ff19ec78"
+    },
+    {
+      "path": "android/tests/jvm-stubs/android/os/VibrationAttributes.java",
+      "bytes": 414,
+      "sha256": "c5164c13c4131e1ba3d0f09e3c48cdd39f6d87e7def3747ad3afeb24c0a198d5"
+    },
+    {
+      "path": "android/tests/jvm-stubs/android/os/VibrationEffect.java",
+      "bytes": 593,
+      "sha256": "d358bab5bfdb8c05c1df4061a6e0e1af26b2fc14d185c632ee21b1a772b6c4e1"
+    },
+    {
+      "path": "android/tests/jvm-stubs/android/os/Vibrator.java",
+      "bytes": 997,
+      "sha256": "45fea172954dbc2f310638cab924e565ed474df893990672c474199b8903c64f"
+    },
+    {
+      "path": "android/tests/jvm-stubs/android/os/VibratorManager.java",
+      "bytes": 271,
+      "sha256": "2dc7a71c1f1ec41c92ea9afbfd2f0e931645bfd5fc90ae05ec3c0cbbfecc2433"
+    },
+    {
+      "path": "android/tests/jvm-stubs/android/provider/Settings.java",
+      "bytes": 478,
+      "sha256": "fc2688902374289b867ba2cc2e7e335eacf13483fb74bdf99baf40126d9d80e2"
+    },
+    {
+      "path": "android/tests/jvm-stubs/android/util/DisplayMetrics.java",
+      "bytes": 99,
+      "sha256": "59fe2782040b1c72e48159205f74a48e294a4964324d11abea5e99d1e2ee53f0"
+    },
+    {
+      "path": "android/tests/jvm-stubs/android/util/Log.java",
+      "bytes": 181,
+      "sha256": "43a84bea8b23ad7ea3bb0bda60b38c5516938f4f6f6ff051049a87ee3afafa94"
+    },
+    {
+      "path": "android/tests/jvm-stubs/android/view/MotionEvent.java",
+      "bytes": 786,
+      "sha256": "eff1e9bf1f8a144c600161f70b9997e04461e1125f5f17eb831a002172a39c13"
+    },
+    {
+      "path": "android/tests/jvm-stubs/android/view/View.java",
+      "bytes": 993,
+      "sha256": "a8555c60cd7099bfecd9b884df7c2f318790eb8b42b2f7bebdbeb4556134a963"
+    },
+    {
+      "path": "android/tests/jvm-stubs/android/widget/Toast.java",
+      "bytes": 499,
+      "sha256": "f6bbb54aeaa81790abad2db3daa5fc94db3c9956b47147cac1bb166201f2f032"
+    },
+    {
+      "path": "android/tests/jvm-stubs/com/protore/game/CheatBridge.java",
+      "bytes": 563,
+      "sha256": "22a043055d23578b74b7471617d60ee910962249be5e11ca92c8c76d2e25d6be"
+    },
+    {
+      "path": "android/tests/jvm-stubs/org/libsdl/app/SDLActivity.java",
+      "bytes": 590,
+      "sha256": "3dbe0373306f5b35e7cb697a95d3278ac42bae68080926eb0d6df12312ac5d45"
+    },
+    {
+      "path": "android/tests/rename-stubs/android/app/AlertDialog.java",
+      "bytes": 1556,
+      "sha256": "76d0d974738ea6f6dc460fd44d6d4f484c3d5d68c542e9bfcc68fb9e257e9a45"
+    },
+    {
+      "path": "android/tests/rename-stubs/android/widget/EditText.java",
+      "bytes": 848,
+      "sha256": "ef8a4d0d9e846ae8d32f23081127eb749e1109c71173fcde4f0d2ab37751b87b"
+    },
+    {
+      "path": "android/tests/run_touch_tests.ps1",
+      "bytes": 4556,
+      "sha256": "8e39dfaf0694198359038d43efa566e8d07ad22b4009cea9f8946bcb00b37771"
+    },
+    {
+      "path": "android/third_party/archive-import-notices.txt",
+      "bytes": 798634,
+      "sha256": "8ee9df1dd09c958c84f256df4ee066ebc16e1c4e29d767ab8243cd380db60680"
+    },
+    {
+      "path": "android/THIRD_PARTY_NOTICES.md",
+      "bytes": 1783,
+      "sha256": "df08d0268ff6b1476e4b0b86d374d3929a0dad5be17e55de6fd3138630e4002f"
+    },
+    {
       "path": "build_bink_patch.ps1",
-      "size": 7492,
+      "bytes": 7492,
       "sha256": "489c60a78f9c00f428d63050b5fd6a9ffd5f4cfcbdd264502f89e6419e583323"
     },
     {
       "path": "build_proto_re_chinese.ps1",
-      "size": 14211,
+      "bytes": 14211,
       "sha256": "4452b4e2e543c21b76476b2235dff2de9e34b976d14f216f5cf30082ea7a5c76"
     },
     {
+      "path": "BUILDING.en.md",
+      "bytes": 2558,
+      "sha256": "59a42f9047cec1195e7d615d7529844ea3a3add174b5cec82b3573c400a887cc"
+    },
+    {
       "path": "BUILDING.md",
-      "size": 5013,
-      "sha256": "21bb6287ad5baf34e5aba0c0afd5c2bb2119fa56ee10cb6d96f1b46c2cae88c8"
+      "bytes": 2477,
+      "sha256": "7ff0d90d270e76b8b7dc16d1113be8676615529f3a0de0a426a7daad893a5786"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 862,
+      "sha256": "fa111973fd8e029b3a1f23a577a90747d0602b3f8eb41f68ff09765a1d9ca019"
+    },
+    {
+      "path": "docs/AI_FRAME_GENERATION_WORKFLOW.md",
+      "bytes": 13572,
+      "sha256": "ad31972a090bc83ff6b48357da0e2d9528d07e0f6ee57353e73e99cb4176fea0"
+    },
+    {
+      "path": "docs/BINARY_DISTRIBUTION.md",
+      "bytes": 2031,
+      "sha256": "687445c28cffbff83220c686a19cc9985b235c0943fa0602500536000a0f289f"
+    },
+    {
+      "path": "docs/RELEASE-v0.67.md",
+      "bytes": 4985,
+      "sha256": "0674d4d721af571fc18be649917c581f281d642cbf99ad6734cd3fed8b280d24"
+    },
+    {
+      "path": "docs/upstream/README.md",
+      "bytes": 6127,
+      "sha256": "ef0a14a1a818b201904f90b9976861d5dd868c0d924725f8d0625693fe2d457b"
+    },
+    {
+      "path": "docs/upstream/README.ru.md",
+      "bytes": 8510,
+      "sha256": "49b333fdb87cf768e192142b3ef66659651133ec210f58293e94c029580f7df7"
+    },
+    {
+      "path": "docs/upstream/ROADMAP.md",
+      "bytes": 11829,
+      "sha256": "f040d464154cdfc48cfc9eb565bb9b27505b29acba9768b1080a8b619d36a939"
+    },
+    {
+      "path": "docs/UPSTREAM_COMPARISON.md",
+      "bytes": 2358,
+      "sha256": "9e56ff449c1fbf399e05b372bbddc1095c57337afa0042e05cbed3cff29cfd77"
     },
     {
       "path": "dxvk-lsfg.patch",
-      "size": 924528,
+      "bytes": 924528,
       "sha256": "d4427afd88d3d8ba996b400482dc7dc59165d8180dc554d5b896fe48531145cc"
     },
     {
+      "path": "extras/localization-tools.patch",
+      "bytes": 64761,
+      "sha256": "6e3113697caa36ff76a6f5691c194234b2a563bb037226c2ba1d2ed73ebc6dbd"
+    },
+    {
       "path": "LICENSE-DXVK-ZLIB.txt",
-      "size": 1074,
+      "bytes": 1074,
       "sha256": "a5cb1a6ded7d2d7e92d550ba28edd21be2d1d4044662b399887351023e30ce64"
     },
     {
       "path": "LICENSE-FFMPEG-LGPL-3.0.txt",
-      "size": 7651,
+      "bytes": 7651,
       "sha256": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768"
     },
     {
       "path": "LICENSE-GPL-3.0.txt",
-      "size": 35147,
+      "bytes": 35147,
       "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
     },
     {
       "path": "LICENSE-MPL-2.0.txt",
-      "size": 16725,
+      "bytes": 16725,
       "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
     },
     {
       "path": "LICENSE-SDL-ZLIB.txt",
-      "size": 884,
+      "bytes": 884,
       "sha256": "9b9e1764f06701bcf7ce21e942c682d5921ba0900c6fca760321b1c8837a9662"
     },
     {
       "path": "LICENSE-VMA-MIT.txt",
-      "size": 1099,
+      "bytes": 1099,
       "sha256": "52df2c03d6cfc9ffec13c9d3626c530fc9ce0cbe41d5ea3d10cd46edeb1aeb38"
     },
     {
       "path": "LICENSE_NOTICE.md",
-      "size": 1111,
+      "bytes": 822,
+      "sha256": "18d2a7e5d82b8683fd1f8da0809c4164b64f24423de08f46009ec31b3a5785ba"
+    },
+    {
+      "path": "licenses/ffmpegkit/license.txt",
+      "bytes": 7652,
+      "sha256": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118"
+    },
+    {
+      "path": "licenses/ffmpegkit/license_cpu_features.txt",
+      "bytes": 12876,
+      "sha256": "af272c1b4dd08dd61d43e001d3134119d03ca7a2b057a64f7355fdf27fbea3dd"
+    },
+    {
+      "path": "licenses/ffmpegkit/license_dav1d.txt",
+      "bytes": 1317,
+      "sha256": "b327887de263238deaa80c34cdd2ff3e0ba1d35db585ce14a37ce3e74ee389e9"
+    },
+    {
+      "path": "licenses/ffmpegkit/license_libaom.txt",
+      "bytes": 1316,
+      "sha256": "4764a286d8b2faeaf42f4418e7d7a28d58fc8fd4d00a3d0a7f44b0a4099de7f2"
+    },
+    {
+      "path": "licenses/ffmpegkit/license_libogg.txt",
+      "bytes": 1466,
+      "sha256": "d2ab5758336489da61c12cc5bb757da5339c4ae9001f9bb0562b4370249af814"
+    },
+    {
+      "path": "licenses/ffmpegkit/license_libvorbis.txt",
+      "bytes": 1470,
+      "sha256": "ec1815db59fcd302846df949d7424876cb2e2dc5ed1606c5fb0b36787b1cf43a"
+    },
+    {
+      "path": "licenses/ffmpegkit/license_libvpx.txt",
+      "bytes": 1537,
+      "sha256": "8267348d5af1262c11d1a08de2f5afc77457755f1ac658627dd9acf71011d615"
+    },
+    {
+      "path": "licenses/ffmpegkit/license_opus.txt",
+      "bytes": 1928,
+      "sha256": "8338ce8d922bb4416ce3dd1e5680173332435e3f0755007ac7801ccd674fe682"
+    },
+    {
+      "path": "licenses/ffmpegkit/license_speex.txt",
+      "bytes": 1773,
+      "sha256": "2654a4264b2bfe298dedc508748d140111840c315cc8eb646a3a68c13fa75b01"
+    },
+    {
+      "path": "licenses/LICENSE-DXVK-ZLIB.txt",
+      "bytes": 1074,
+      "sha256": "a5cb1a6ded7d2d7e92d550ba28edd21be2d1d4044662b399887351023e30ce64"
+    },
+    {
+      "path": "licenses/LICENSE-FFMPEG-LGPL-3.0.txt",
+      "bytes": 7651,
+      "sha256": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768"
+    },
+    {
+      "path": "licenses/LICENSE-GPL-3.0.txt",
+      "bytes": 35147,
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+    },
+    {
+      "path": "licenses/LICENSE-MPL-2.0.txt",
+      "bytes": 16725,
+      "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
+    },
+    {
+      "path": "licenses/LICENSE-SDL-ZLIB.txt",
+      "bytes": 884,
+      "sha256": "9b9e1764f06701bcf7ce21e942c682d5921ba0900c6fca760321b1c8837a9662"
+    },
+    {
+      "path": "licenses/LICENSE-VMA-MIT.txt",
+      "bytes": 1099,
+      "sha256": "52df2c03d6cfc9ffec13c9d3626c530fc9ce0cbe41d5ea3d10cd46edeb1aeb38"
+    },
+    {
+      "path": "licenses/LICENSE_NOTICE.md",
+      "bytes": 1111,
       "sha256": "18220b42485482b7872e5f1fc53bf178620e3ac9fa63c6833d809a8fe6aec622"
     },
     {
+      "path": "licenses/THIRD_PARTY_NOTICES-20261120.md",
+      "bytes": 2983,
+      "sha256": "df559a22184c9181eeda115d9d958f425db0468bdd2b2992641732f6060a4714"
+    },
+    {
       "path": "localization-tools.patch",
-      "size": 64761,
+      "bytes": 64761,
       "sha256": "6e3113697caa36ff76a6f5691c194234b2a563bb037226c2ba1d2ed73ebc6dbd"
     },
     {
+      "path": "patches/dxvk-v0.67-against-android-baseline.patch",
+      "bytes": 882049,
+      "sha256": "de0fe43b6271bc5c2c23681531c6299730bd69a0898fb3eda9ff73b0d6eb899b"
+    },
+    {
       "path": "prepare_workspace.py",
-      "size": 4183,
+      "bytes": 4183,
       "sha256": "577c8dca014763e831bf811819093c730501fc58fa1ffc339a678a07099d34e8"
     },
     {
       "path": "proto-re.patch",
-      "size": 96640,
+      "bytes": 96640,
       "sha256": "910582a8f4add5aa0b28cd865c7c808ef70a0cb1c6fd13ea2def8eb60744c2f0"
     },
     {
+      "path": "provenance/ffmpeg-runtime-config.txt",
+      "bytes": 1581,
+      "sha256": "45660ce167884185661e985efbc373e062cb868e6f26cfeddd5f7838a91cb056"
+    },
+    {
+      "path": "provenance/release-v0.67.json",
+      "bytes": 4918,
+      "sha256": "d17cc51c9a43c0e2f18d211e90908389ff22cb81e368b91bf230752ac0b3002e"
+    },
+    {
+      "path": "re/extra_functions.txt",
+      "bytes": 183299,
+      "sha256": "fec415d6f00a178b054bf408bd789b0bcfe38127596ce30d439f672a77759918"
+    },
+    {
+      "path": "re/functions.csv",
+      "bytes": 7302431,
+      "sha256": "45d0ef11415ccaad6d3e3a70648c4f289d8c1e644008a78e47d7b6b88e3e35c7"
+    },
+    {
+      "path": "re/issues.md",
+      "bytes": 4046,
+      "sha256": "a818428d355d3b1854e19a64220048d7f07ab657bc1f0cd16da98bce0bac565f"
+    },
+    {
+      "path": "re/subsystems.md",
+      "bytes": 27063,
+      "sha256": "f6570c1f6f462b6abbde5950970667dc6aa2bb5ce21c39342418867ec29a7f85"
+    },
+    {
+      "path": "README.en.md",
+      "bytes": 7377,
+      "sha256": "5650e5bb64789b872bc22974b54233c8c9ba4a9a73304c62b6b63250def737a0"
+    },
+    {
       "path": "README.md",
-      "size": 4089,
-      "sha256": "c90a761d463629669ab9e6a4dcf1627ae419339c363719f530343eb6ea307057"
+      "bytes": 6960,
+      "sha256": "43354064420789bf3e8cf00723e03d822dc2f5142d98da9c80c95ce969f83766"
+    },
+    {
+      "path": "scripts/build_launcher.ps1",
+      "bytes": 6032,
+      "sha256": "a78b07a2a8838accf65a331ab32a1a85b92200b561a06d37e3fef06887c83328"
+    },
+    {
+      "path": "scripts/restore_assets.py",
+      "bytes": 263,
+      "sha256": "52c35ee9b9f1616cc0f5a074401061155ac0570bd1a72eb288ae08782b4862d3"
+    },
+    {
+      "path": "scripts/verify_apk_install_layout.py",
+      "bytes": 7445,
+      "sha256": "e02e1614881c072e1f9090006b8b88df1f73e54902c009bf6e091039985699af"
+    },
+    {
+      "path": "scripts/verify_publication.py",
+      "bytes": 2869,
+      "sha256": "d1f886164999643955c9683f403d27cd1b27256ace5ae5a6cc3b28159a90389e"
     },
     {
       "path": "SOURCE_PROVENANCE.json",
-      "size": 11242,
-      "sha256": "b66ffbbe7b95b0206fda29f6bd1163cfceb71c184cc53ca7f375567c223bfe91"
+      "bytes": 896,
+      "sha256": "16d5770e99c134c7a28b31e337ab66109da9403df879e778fd863107b9cf73a1"
+    },
+    {
+      "path": "src/core/cement_file_range.cpp",
+      "bytes": 1471,
+      "sha256": "de1d24b07b0bfa92d9494523217d95bb4bb0315266bc7e86fbcbee28e92511a7"
+    },
+    {
+      "path": "src/core/cement_file_range.h",
+      "bytes": 1966,
+      "sha256": "de9022149e9eb423159f531a8c15e187bb39a34b47875280beff7788a8d83e7c"
+    },
+    {
+      "path": "src/core/cement_library.cpp",
+      "bytes": 27630,
+      "sha256": "afc0024d799ac732976701407d779921ec0fe083e4e5e155c7c91b59d7c58baf"
+    },
+    {
+      "path": "src/core/cement_library.h",
+      "bytes": 7198,
+      "sha256": "4a5a01745ca13a4b06178dce284a8bef42a8975f5bc6a8f7b7307279257b14e8"
+    },
+    {
+      "path": "src/core/event.cpp",
+      "bytes": 2029,
+      "sha256": "cbf6be6010af8d8e412aca7910a4fa7b3884668995d91a5732a4a27d8595ad2e"
+    },
+    {
+      "path": "src/core/event.h",
+      "bytes": 1935,
+      "sha256": "73d99ac24be9832e462cb9dfdf199922dcd09fbdaf7682bfd877bae8ab8577b8"
+    },
+    {
+      "path": "src/core/file.cpp",
+      "bytes": 17040,
+      "sha256": "8203e2f818febb69d2a0cda5007298b8ebe4fd337911614df18bf66feab6d9c7"
+    },
+    {
+      "path": "src/core/file.h",
+      "bytes": 6613,
+      "sha256": "bc25c29051f557d409847fa039d08dc1ee45607d5a2e7ad73e7411f5312bb581"
+    },
+    {
+      "path": "src/core/file_system.cpp",
+      "bytes": 5114,
+      "sha256": "167b598c01ecfc4f5d5100fc88e57045f34a43c8213508b7a7e9b7e5474dd2cf"
+    },
+    {
+      "path": "src/core/file_system.h",
+      "bytes": 3373,
+      "sha256": "d458e4b32a8bbd484d104d6bb9c2777f977b93f641513499dd23551baccbc038"
+    },
+    {
+      "path": "src/core/memory.cpp",
+      "bytes": 2287,
+      "sha256": "c11f651ac4f6bb2f4fbdadad54d0f6d3ff2d3f92174e95ad9b134cb83ace4613"
+    },
+    {
+      "path": "src/core/memory.h",
+      "bytes": 1439,
+      "sha256": "29b25a441cdef9a10852cf353fae019eb3a3f1814d621b64b80736a7f3a23778"
+    },
+    {
+      "path": "src/core/mutex.cpp",
+      "bytes": 650,
+      "sha256": "7944e0d82f3357f46a7aeac378a72dd1d1cda9db5686e02d4d05183fac2e2e7d"
+    },
+    {
+      "path": "src/core/mutex.h",
+      "bytes": 750,
+      "sha256": "ae2a3ea87c29cd906a5454fbebcc3be1f169230d1b56d01335bb7ca3d41c67a7"
+    },
+    {
+      "path": "src/core/name_hash.cpp",
+      "bytes": 933,
+      "sha256": "f04bbf1419f102c26cbc11425c93a0b57a2c99b92f462183b248c379b5b75f73"
+    },
+    {
+      "path": "src/core/name_hash.h",
+      "bytes": 778,
+      "sha256": "42e5c54f7019d7bdb8e023acdb8b647915bffcabfbd4e79eedde0a6d0e4d17fc"
+    },
+    {
+      "path": "src/core/report.cpp",
+      "bytes": 1511,
+      "sha256": "4543b99ef22380aa488e1b849b16fbce48df08438ab3b6b042e15162e9a267f9"
+    },
+    {
+      "path": "src/core/report.h",
+      "bytes": 1012,
+      "sha256": "45ce17159ea03f2ac92d2bcc99e688e3c6c2855a38d01a4b4f3304bfd5afcb67"
+    },
+    {
+      "path": "src/core/request.cpp",
+      "bytes": 27607,
+      "sha256": "c92a735c9b40a51c2f472f7ac3cf34e969ef68bd8d503a9b979bc08cf62e918a"
+    },
+    {
+      "path": "src/core/request.h",
+      "bytes": 10562,
+      "sha256": "78ed97ed3f8c37305279ade93d6b495ae37f6eb6097c395b59155712e1872ce9"
+    },
+    {
+      "path": "src/host/binkw32.def",
+      "bytes": 4475,
+      "sha256": "ea0edeeb38877c7829385c8901276664a8d5c1c3961e39242bf02b98c36eef15"
+    },
+    {
+      "path": "src/host/difftest.cpp",
+      "bytes": 2749,
+      "sha256": "634aaa761e9441eaf3ced5a8032b7d6fbd828acb346a35efcd3ba0d36dab5b53"
+    },
+    {
+      "path": "src/host/difftest.h",
+      "bytes": 983,
+      "sha256": "ad6e846babab1ac25299382ab919aeeb889110f0404ec52f2dc760bb9df8d70f"
+    },
+    {
+      "path": "src/host/dllmain.cpp",
+      "bytes": 2451,
+      "sha256": "8404a8906097642cd06337d2892c20c23d8ef7f6b66ab55fda2ced495e42e12e"
+    },
+    {
+      "path": "src/host/hooks.cpp",
+      "bytes": 10061,
+      "sha256": "0f17d1c44c4ea3e281a572fd4e7869329804419d1ef22a12bf6c939b039b9dff"
+    },
+    {
+      "path": "src/host/hooks.h",
+      "bytes": 3704,
+      "sha256": "21d6ca11f040fa45cf5616039fdb1979e3a4ee957eca7a9053f1df2a73b4401e"
+    },
+    {
+      "path": "src/host/Makefile",
+      "bytes": 2352,
+      "sha256": "1738209ee765cee03d982f8b3320d8c9eab031e9dd4a09535a813e44146c961d"
+    },
+    {
+      "path": "src/host/memwatch.cpp",
+      "bytes": 5232,
+      "sha256": "4508aef1264563f1c80d761b68a1e21eb6e3fc98d13944d5dfe41ecb2a8cdab9"
+    },
+    {
+      "path": "src/host/memwatch.h",
+      "bytes": 733,
+      "sha256": "ef0777fac25f751e0ebe90c391ae3a092448849dae02f7c0baedbddbd2e18dab"
+    },
+    {
+      "path": "src/host/probes.cpp",
+      "bytes": 2045,
+      "sha256": "189bdd45ab7a3604638b55cef650c50f56acf28b9bac3210f3617dfd59576b21"
+    },
+    {
+      "path": "src/host/probes.h",
+      "bytes": 291,
+      "sha256": "cfaf63480ef66edfd260a9149fad2bbd5c97d41c55ee3a49b64451444d70335b"
+    },
+    {
+      "path": "src/host/registry.cpp",
+      "bytes": 31790,
+      "sha256": "c40ffec46517a87c261af3b24af74db79bfc4805075d8d940803e9d4a016477b"
+    },
+    {
+      "path": "src/host/registry.h",
+      "bytes": 185,
+      "sha256": "ff1d10ac247448fbe061a524f3ed15293d6ce800d3ed72de8d6d82d9cc579fa7"
+    },
+    {
+      "path": "src/host/world_stop.cpp",
+      "bytes": 1192,
+      "sha256": "1064ebfae7e48b7a5bf6b396c067a0e0c5f0174bfe87606d5493c491ced95839"
+    },
+    {
+      "path": "src/host/world_stop.h",
+      "bytes": 692,
+      "sha256": "26fd35042cbfb3307ef54122debe20d60e7fe7a8cf48f313bdbe625a1b38d6c4"
+    },
+    {
+      "path": "src/math/vector_trace.cpp",
+      "bytes": 1401,
+      "sha256": "3b8c9e23dba2baef9471eb80ce2f05300117e80be2c671a0e945e3f6a09626b3"
+    },
+    {
+      "path": "src/math/vector_trace.h",
+      "bytes": 366,
+      "sha256": "d0bdfc9d9f478ff11f182e0b91471e551a928a085915c796b8b62d6b019930ba"
+    },
+    {
+      "path": "src/native/advapi32.cpp",
+      "bytes": 5268,
+      "sha256": "a920df1b0929547da37671e7a516858d0f76939a5eda4fd3d34cf1dab3ef2cfc"
+    },
+    {
+      "path": "src/native/archive_import/archive_bridge.c",
+      "bytes": 4624,
+      "sha256": "f4408d738906eb56fb8662b9d7e3cff64a41aab64d316348fd182ecb137ed7b2"
+    },
+    {
+      "path": "src/native/archive_import/CMakeLists.txt",
+      "bytes": 1407,
+      "sha256": "37424b80673e67c512e175ef3edb0e75d2936a28f2b45c52a8c3401f9cc1f515"
+    },
+    {
+      "path": "src/native/bink.cpp",
+      "bytes": 43816,
+      "sha256": "05f326963961ef1dbf018fcb22d0d77153dd5d3d3fb1478768982a2e7545b68e"
+    },
+    {
+      "path": "src/native/blue_layout_checks.h",
+      "bytes": 1139,
+      "sha256": "855a2ba0cbb0fe34311c75f6d3158452e891b74937db1bb18e899bedf37158ea"
+    },
+    {
+      "path": "src/native/cheat_extension.inc",
+      "bytes": 12609,
+      "sha256": "c3480e316e34f0f7376a29dba6890b8fe11538f83bf12917e2aae4e3ad99ffb1"
+    },
+    {
+      "path": "src/native/cheat_layouts.h",
+      "bytes": 9650,
+      "sha256": "6fa26318b88c1b6067d100a2d8b4eb60d7d2877652429327436c1ffab2129ed9"
+    },
+    {
+      "path": "src/native/cheat_runtime.h",
+      "bytes": 6996,
+      "sha256": "15f9a75d390cfa544dbb4ed8fab01673a36addf77630316f5b40f77d942d6a5f"
+    },
+    {
+      "path": "src/native/cheats.cpp",
+      "bytes": 16581,
+      "sha256": "61a0eba978134fdeeaa1f8dd7f2125a80a51f81817f21972513afe7e2cc0fa22"
+    },
+    {
+      "path": "src/native/cheats_core.h",
+      "bytes": 4357,
+      "sha256": "44d55b714a6b30557adfb3fecb5901c544ce4d84d105a64857dba017597ed877"
+    },
+    {
+      "path": "src/native/config.cpp",
+      "bytes": 1882,
+      "sha256": "ea4bb984c7383cbbd5410bb902b4532ce0529f2e80161af1dd9ee2c22455d699"
+    },
+    {
+      "path": "src/native/d3d9.cpp",
+      "bytes": 50871,
+      "sha256": "dc7790aeb5c5f56614a8a6a088ed1e365bc492a33f7aa4c60d3db96069da9fcb"
+    },
+    {
+      "path": "src/native/d3d9_gen.inc",
+      "bytes": 83513,
+      "sha256": "7471c78ded4f8115390b33639af7436e4315724dc4cf8640b4b5b3c4b567eda0"
+    },
+    {
+      "path": "src/native/dinput.cpp",
+      "bytes": 17489,
+      "sha256": "5a0d635d1dd08eea7be7fc715d03ea7170d22d18cc7875883abe7ce65c55d9fb"
+    },
+    {
+      "path": "src/native/gamepad.cpp",
+      "bytes": 4991,
+      "sha256": "18b0a2381bc2a067dd0ab1cfd71837f8e7b0014a806fdd8aa297c16df98a421e"
+    },
+    {
+      "path": "src/native/godmode_state.h",
+      "bytes": 2536,
+      "sha256": "496326c9a86f1d68f707522c338edacc0fe75540b34c3c4717e0c06844c46dc7"
+    },
+    {
+      "path": "src/native/grab_prompt.cpp",
+      "bytes": 3467,
+      "sha256": "49a2721c29a88b65b06db120050bb1bd24b2e9e7f060160b35cce29c630e5bf6"
+    },
+    {
+      "path": "src/native/grab_prompt_state.h",
+      "bytes": 7477,
+      "sha256": "b4dfde233a40e8ef11feeb6ccc849d38dd55a081ee148c93a199fe9111241679"
+    },
+    {
+      "path": "src/native/guest.h",
+      "bytes": 6210,
+      "sha256": "7793fbd43cbcfb7bc5aa53558ff20333cb91ae9909b0150d8c731a86a2262638"
+    },
+    {
+      "path": "src/native/hot_audio.cpp",
+      "bytes": 7959,
+      "sha256": "133a9fbe65553ee5eb9d2e1b883e44683a6905425ef598589505db4e759cd3f6"
+    },
+    {
+      "path": "src/native/hot_common.h",
+      "bytes": 1647,
+      "sha256": "2b7b63ad274c958f510a4a8252ce07c4d514c85fa7919167e0d580e3266fa990"
+    },
+    {
+      "path": "src/native/hot_skin.cpp",
+      "bytes": 4182,
+      "sha256": "37e38c21f59a8540d4deb52548011beee23a7ca859ceb9b6794e2c55d68c5402"
+    },
+    {
+      "path": "src/native/imports.cpp",
+      "bytes": 4907,
+      "sha256": "e3a789af228886d5c400a6c59be134e13d6eaf8a9b00b33c87566e39bea5e6f0"
+    },
+    {
+      "path": "src/native/input.cpp",
+      "bytes": 10839,
+      "sha256": "329d3c7c0bdeb8c71169138753a12f2941c04552ff3bec5b2099c5bad36278b4"
+    },
+    {
+      "path": "src/native/kernel32.cpp",
+      "bytes": 40401,
+      "sha256": "c8459a014ac678620898772f65baee7f4b2dccf7e405e3aff22da397d57bd655"
+    },
+    {
+      "path": "src/native/loader.cpp",
+      "bytes": 6470,
+      "sha256": "7024b17079fdb8deaf24c7a08708b314fef7bb8f4d226c0348d74968f5ce2259"
+    },
+    {
+      "path": "src/native/main.cpp",
+      "bytes": 19612,
+      "sha256": "f9cefc925a8dd210fe89797f743bf3046e1139265bbb4ba62d62085219dae318"
+    },
+    {
+      "path": "src/native/Makefile",
+      "bytes": 5406,
+      "sha256": "186b3c32a27294ccc1071a008712c44ed877b155f71ada743385a6baeacff50a"
+    },
+    {
+      "path": "src/native/memory.cpp",
+      "bytes": 8655,
+      "sha256": "d77277a2f067fc49bdc97eb333a8f075312e71963b5b6a7a2d5a5e2ffdcdafe2"
+    },
+    {
+      "path": "src/native/misc.cpp",
+      "bytes": 7020,
+      "sha256": "b25226647d4167a07dc32e86f193b96084e5257f02ec1fdcb12e68ef96ac04ad"
+    },
+    {
+      "path": "src/native/msvcr80.cpp",
+      "bytes": 30513,
+      "sha256": "b3998f53f3a05dd38c3cb6586b412bf50649b10a0ff01cf219cece6815028b51"
+    },
+    {
+      "path": "src/native/perf_hint.cpp",
+      "bytes": 3678,
+      "sha256": "755d6b2a5ed62f42ac8364d37a09cb0f7c0e871087969906e35055c9c712553a"
+    },
+    {
+      "path": "src/native/radar_checks.h",
+      "bytes": 1660,
+      "sha256": "fb9d3d188d9985c70e034eb2266be2ee4f6533f56f8ec2e815419aac2d5783be"
+    },
+    {
+      "path": "src/native/radar_extension.inc",
+      "bytes": 3259,
+      "sha256": "3e4906dfd5b4b5e81ae142f76cc4f7338f57353cb2f4e83af122ad216de22686"
+    },
+    {
+      "path": "src/native/radar_position.h",
+      "bytes": 3162,
+      "sha256": "8d6cc191b0947770acc97b8b428d71571dd792c1b3924eb7ea1ec8bcb3a6ac1b"
+    },
+    {
+      "path": "src/native/runtime.cpp",
+      "bytes": 6156,
+      "sha256": "4a797533d0f519029e541eeff03f0acfc8975623204ea042472d4e532383192f"
+    },
+    {
+      "path": "src/native/split_speed_checks.h",
+      "bytes": 2711,
+      "sha256": "18623c0507e53434e049f1da549c6f647e5de9b91ff7477d4e9f8f823109005e"
+    },
+    {
+      "path": "src/native/split_speed_extension.inc",
+      "bytes": 2944,
+      "sha256": "3460192c505acaef1b235ae243ae6b8b3338d2081011efce83c021bce8348bd2"
+    },
+    {
+      "path": "src/native/split_speeds.h",
+      "bytes": 3460,
+      "sha256": "599e9c3a8bf805521dc6390c4e06f385ec3f2abb0d86a6a39d6a65ac6498a422"
+    },
+    {
+      "path": "src/native/startup_logo_policy.h",
+      "bytes": 775,
+      "sha256": "6998221e17b7c1e3fba9752bed795cf10854cc3561978e5eb319d1a47ff6cd5b"
+    },
+    {
+      "path": "src/native/tests/bink_test.cpp",
+      "bytes": 13717,
+      "sha256": "f7c1f9b1c6288c2ea06586f165fb3d85a90be80fc3c6ccdd62d45bb7408b0179"
+    },
+    {
+      "path": "src/native/tests/blue_cheat_test.cpp",
+      "bytes": 4970,
+      "sha256": "e093a25bad6b3b7b4f91ba382ad58007ad9a22a54278abb6c2f878b1ba1dfb92"
+    },
+    {
+      "path": "src/native/tests/cheat_runtime_test.cpp",
+      "bytes": 7021,
+      "sha256": "e08f9ec19cb40192a8c877be4641e3ff8cf4d3d1f609a469f4e76edd03816181"
+    },
+    {
+      "path": "src/native/tests/cheats_core_test.cpp",
+      "bytes": 2183,
+      "sha256": "67e372a24acc5ed77c625f983aff0193f5aad28ce4bf952c7f7fa063bb4d0111"
+    },
+    {
+      "path": "src/native/tests/godmode_state_test.cpp",
+      "bytes": 3900,
+      "sha256": "830382019d0287bffa719ca17d3b1fac51127248444a0f1b8ab1ab0226f5ea8f"
+    },
+    {
+      "path": "src/native/tests/hot_audio_test.cpp",
+      "bytes": 14402,
+      "sha256": "40447d656dcda9ccbf9886b31f2bbcea58930351a6be8bb7f9a118130bf57e1d"
+    },
+    {
+      "path": "src/native/tests/radar_callback_test.cpp",
+      "bytes": 4756,
+      "sha256": "1eaf13d0826335f9ac1bb320060666d5c7c53c54033dce75d037f5957370419c"
+    },
+    {
+      "path": "src/native/tests/radar_position_test.cpp",
+      "bytes": 4762,
+      "sha256": "10cb7986829d1948ac32b03d32a886b1e084f32d3d6e35f616e4de89c6443250"
+    },
+    {
+      "path": "src/native/tests/run_bink_test.ps1",
+      "bytes": 5308,
+      "sha256": "163bf36205c7c4bcdbb6fb7334c263c072f949640187066f30dbf77b1f344d7d"
+    },
+    {
+      "path": "src/native/tests/run_hot_test.sh",
+      "bytes": 1532,
+      "sha256": "e3183761db0c5abfa3d7d3147616de866513d089eb15febde74e73a3cbdc13ee"
+    },
+    {
+      "path": "src/native/tests/split_speeds_test.cpp",
+      "bytes": 5277,
+      "sha256": "f0a422ff6d693922ab0ab693eb5d02f5bc169ecc7bcf124c69461ff5a5edbbf6"
+    },
+    {
+      "path": "src/native/tests/startup_logo_policy_test.cpp",
+      "bytes": 1484,
+      "sha256": "2687f39db490aeec0835c1c9fe5ee7d4a214e97d8ce54ed8d3674ca7b124009b"
+    },
+    {
+      "path": "src/native/tests/touch_mode_test.cpp",
+      "bytes": 41134,
+      "sha256": "964dde2394a1f151f8c11ed9622d6488d3c4bab7a76d5a5bb5b590fdd7d15eb6"
+    },
+    {
+      "path": "src/native/thread.cpp",
+      "bytes": 8066,
+      "sha256": "bf5520e69a5c8bea73c70c8e8f9f8fc0c532912bab7da30090dcb0a18d458770"
+    },
+    {
+      "path": "src/native/touch_mode.cpp",
+      "bytes": 3503,
+      "sha256": "ad6c007112beddcfb78f4be313a355a9551f3f536047781784de79daf2148bb2"
+    },
+    {
+      "path": "src/native/touch_mode_state.h",
+      "bytes": 21667,
+      "sha256": "78f9d24fb22df61de337ee49264ef9f6966b2300342eca635be3435d73220f40"
+    },
+    {
+      "path": "src/native/turnip_load.h",
+      "bytes": 4462,
+      "sha256": "3275358c4412e7cec50d2cf8105f69b176dd85d051f3ecc2f555bfe4ab789aba"
+    },
+    {
+      "path": "src/native/turnip_probe.cpp",
+      "bytes": 1065,
+      "sha256": "98af9b14bf8d4583dacebe46d7ddfd2cfd393d93ab7b66a131d10669dbc5ef23"
+    },
+    {
+      "path": "src/native/user32.cpp",
+      "bytes": 5329,
+      "sha256": "cd38d80109ee5d649814717e66dc23c867cc95c285138ec76dad015920c3e660"
+    },
+    {
+      "path": "src/native/vulkan_driver.cpp",
+      "bytes": 13807,
+      "sha256": "80475f718df8b557e6c2a846741c5597f664acd261ae83288b3b7077f0887d75"
+    },
+    {
+      "path": "src/native/vulkan_icd_bridge.cpp",
+      "bytes": 2846,
+      "sha256": "881738f1596035870e98c932a0fbe07aa76b4ea71c5a1a6b15890ac3f5f25ad9"
+    },
+    {
+      "path": "src/native/watchdog.cpp",
+      "bytes": 3493,
+      "sha256": "0321780267a07a43269587d23aef2876519761af863dd97b9e871daf6521aefa"
+    },
+    {
+      "path": "src/native/win.h",
+      "bytes": 2459,
+      "sha256": "746504176bcc3fe67dad448135492e95d8bd8cc9f5603c08ddae93ca781903c9"
+    },
+    {
+      "path": "src/native/xaudio2.cpp",
+      "bytes": 20860,
+      "sha256": "8e4f29748480041e6e283e47d4bba1d4403eb8840b67c586a711a4337fec09a7"
+    },
+    {
+      "path": "src/recomp/bridge.h",
+      "bytes": 477,
+      "sha256": "7eb65b21f99c4fec1e8c9f285e41c4c6b6c0c839763e9177692a202c640f7271"
+    },
+    {
+      "path": "src/recomp/bridge_x86.cpp",
+      "bytes": 19984,
+      "sha256": "f8a06b300408a778589ea645447edae130f9570ec1696cb66a442feec38e86b4"
+    },
+    {
+      "path": "src/recomp/runtime.h",
+      "bytes": 13705,
+      "sha256": "e815f7d2351216b4a27acecd1a786710a07530118e065ec48a9ce5e10bd629bb"
+    },
+    {
+      "path": "src/recomp/runtime_fp.h",
+      "bytes": 5128,
+      "sha256": "b0b4003f124ec0b675a38efbe405d53971612d15e2f3554125c5c94280b5e0a2"
+    },
+    {
+      "path": "src/tests/cement_file_range_test.cpp",
+      "bytes": 3493,
+      "sha256": "b21995e9be59107973a06a423ab1866f40a72a9fe0315763561fbacb2f0811eb"
+    },
+    {
+      "path": "src/tests/cement_library_test.cpp",
+      "bytes": 7871,
+      "sha256": "24a5b243e326b09710904278ddd8df76c5657988b833cbee03d3266014f072e9"
+    },
+    {
+      "path": "src/tests/cement_lifetime_test.cpp",
+      "bytes": 36453,
+      "sha256": "17da8a7656867eca97764bb18f597db6a482d9eaf2684da392cd432da06956b9"
+    },
+    {
+      "path": "src/tests/cement_load_test.cpp",
+      "bytes": 9398,
+      "sha256": "3c9442309eccd4d473d84b108eb8767c8cbf91d42e5374bfa2468038cc55529c"
+    },
+    {
+      "path": "src/tests/cement_state_test.cpp",
+      "bytes": 5002,
+      "sha256": "df256f703586bba5e12dbde968450cfddcc0975bde2cbcc2fa6c4d79e765cf79"
+    },
+    {
+      "path": "src/tests/file_test.cpp",
+      "bytes": 28563,
+      "sha256": "744e8b83d3779df5c781be6a0ddef60fefbac6be224cbfce97460dc0bcb5098f"
+    },
+    {
+      "path": "src/tests/memory_test.cpp",
+      "bytes": 7357,
+      "sha256": "3db6142a9c28a2456b81032326858e486afdab2d0a9d953cb52a21f54aa013d3"
+    },
+    {
+      "path": "src/tests/name_hash_test.cpp",
+      "bytes": 3158,
+      "sha256": "32fc0f6f9fa879847f1c0f5e0636f62370faa0abefb5784e6bbaf835e264d89a"
+    },
+    {
+      "path": "src/tests/report_capture.cpp",
+      "bytes": 1639,
+      "sha256": "e8710e7b79694ad911449ee2ece383e043b8fb6caa08cce72a60a315917e0120"
+    },
+    {
+      "path": "src/tests/report_capture.h",
+      "bytes": 1004,
+      "sha256": "ce4e7dde3776609707eaa67a44cc62733a6dfea76b4426aa089f6c8ba3571b83"
+    },
+    {
+      "path": "src/tests/report_test.cpp",
+      "bytes": 2390,
+      "sha256": "f8de646a1827989ac7a12e9ddb90168649e612ac8bbf1907124f9c6f79476109"
+    },
+    {
+      "path": "src/tests/tests.cpp",
+      "bytes": 784,
+      "sha256": "4020f73908ed5d0472a53d7533274cd9cb0fdd1d116c7525afc7144b290e85b5"
+    },
+    {
+      "path": "src/tests/tests.h",
+      "bytes": 667,
+      "sha256": "ced2c10baef433bc88261b56d799868d5455221c441865ad2c05b4189d075b21"
+    },
+    {
+      "path": "src/tests/vector_trace_test.cpp",
+      "bytes": 2895,
+      "sha256": "916d0c514a7ec0c5d22f2bee39d87e0841efd2e304279b6a890857811db31ea7"
+    },
+    {
+      "path": "TESTING.en.md",
+      "bytes": 1082,
+      "sha256": "c3b2cc977d26d2ac8f78db4fa7faeedbde737028d09367c2f2355d7a55587fc8"
     },
     {
       "path": "TESTING.md",
-      "size": 2212,
-      "sha256": "52b958efe1303f5cc2d2b1e0a1d403de7f309148966aa9b9eac0eb11e86d3e04"
+      "bytes": 997,
+      "sha256": "a2932bbb4a484eb98e3725c7ff7088a1fa100ad429ca7299139efdc651a0dedd"
+    },
+    {
+      "path": "third_party/archive-import/DEPENDENCIES.json",
+      "bytes": 630,
+      "sha256": "f0510098a7b4c06a4c6772c609cff87e168e81f0a1a2050d54ab4355359b1d07"
+    },
+    {
+      "path": "third_party/archive-import/README.md",
+      "bytes": 1945,
+      "sha256": "a644433feff289738f13f6cb3078f4c3c31ec4e2a9656d618ca5e44286805499"
+    },
+    {
+      "path": "third_party/dxvk-local/src/d3d9/d3d9_output_gamma.h",
+      "bytes": 631,
+      "sha256": "378596ecd42fb400f5297b440120f3006945adbacd482fcee2b5c239f37c0a5b"
+    },
+    {
+      "path": "third_party/dxvk-local/src/dxvk/dxvk_lsfg_mem.cpp",
+      "bytes": 130,
+      "sha256": "c9a025a5059b9a517266de3f5329095795ce2e0fc4fb1a3d97e12c08a3a9d435"
+    },
+    {
+      "path": "third_party/dxvk-local/src/dxvk/dxvk_lsfg_runtime.cpp",
+      "bytes": 6511,
+      "sha256": "fb0b187b60fa4ff11ef5434c80f1f451fc06327c73722828ed32eedb92bc8db3"
+    },
+    {
+      "path": "third_party/dxvk-local/src/dxvk/dxvk_lsfg_runtime.h",
+      "bytes": 1983,
+      "sha256": "db55a50999ec99e55ea7b1ab004df00d2eb2f19906e968c86f3ee8befc40c315"
+    },
+    {
+      "path": "third_party/dxvk-local/src/dxvk/lsfg.cpp",
+      "bytes": 42614,
+      "sha256": "254d2909d068c6f049715e5126405764f071b107752a3515a39162b03b999f5d"
+    },
+    {
+      "path": "third_party/dxvk-local/src/dxvk/lsfg.h",
+      "bytes": 2744,
+      "sha256": "1456f135c44980de150360c3ade4e1d6c878a1ed04b63ea35c0676227ce604f4"
+    },
+    {
+      "path": "third_party/SDL2/android-java/org/libsdl/app/HIDDevice.java",
+      "bytes": 623,
+      "sha256": "e9d8b4edbf3821e366836c30c3f4746d915a5a765938181edae854b12cd975e9"
+    },
+    {
+      "path": "third_party/SDL2/android-java/org/libsdl/app/HIDDeviceBLESteamController.java",
+      "bytes": 24168,
+      "sha256": "78a07450afa0d7078496a219a32b4bce5c00671317bc228333e9bff5e3da500d"
+    },
+    {
+      "path": "third_party/SDL2/android-java/org/libsdl/app/HIDDeviceManager.java",
+      "bytes": 27596,
+      "sha256": "7f16fa997af31b70dabf136f5d6430f8f00437bfb0a6bc2457e9046e2fe34325"
+    },
+    {
+      "path": "third_party/SDL2/android-java/org/libsdl/app/HIDDeviceUSB.java",
+      "bytes": 9104,
+      "sha256": "1c2cdd25da7592c5a66f67701af909e0cb2ec65ff10f38c2e5193959bcf5b7de"
+    },
+    {
+      "path": "third_party/SDL2/android-java/org/libsdl/app/SDL.java",
+      "bytes": 3491,
+      "sha256": "4a5172717ed6613439e241341324554a4af399f54188ded7567584bc0e30d9cb"
+    },
+    {
+      "path": "third_party/SDL2/android-java/org/libsdl/app/SDLActivity.java",
+      "bytes": 76268,
+      "sha256": "ae277cab885d9e7a69d05d3ae19b29e670d030aa19b97e14fb4c810b780f9fec"
+    },
+    {
+      "path": "third_party/SDL2/android-java/org/libsdl/app/SDLAudioManager.java",
+      "bytes": 19623,
+      "sha256": "27db11b8436dc4b8393241120ce9107b081203a27fa39c36efd42a4a7ec9af9d"
+    },
+    {
+      "path": "third_party/SDL2/android-java/org/libsdl/app/SDLControllerManager.java",
+      "bytes": 30410,
+      "sha256": "5f86e8a667797fb365a1bb5ac19f7c4fd5057b46277d7b6cfd545c6c6be11248"
+    },
+    {
+      "path": "third_party/SDL2/android-java/org/libsdl/app/SDLSurface.java",
+      "bytes": 14749,
+      "sha256": "5b46e26e8ba888110f8908ef0def60c412ba6e8351c5d322f9b9406644cdb161"
+    },
+    {
+      "path": "third_party/SDL2/LICENSE.txt",
+      "bytes": 884,
+      "sha256": "9b9e1764f06701bcf7ce21e942c682d5921ba0900c6fca760321b1c8837a9662"
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
-      "size": 2983,
-      "sha256": "df559a22184c9181eeda115d9d958f425db0468bdd2b2992641732f6060a4714"
+      "bytes": 2746,
+      "sha256": "e6e0c329da54ad782eb49e5803aefd3c5ec0c7ef79921f7e731e1fe9d69c0619"
+    },
+    {
+      "path": "tools/cool_make.sh",
+      "bytes": 1196,
+      "sha256": "8568c8019f8b52a44973c010addfae5f9930839d1454a3b408bf90b9f49cf757"
+    },
+    {
+      "path": "tools/disfn.sh",
+      "bytes": 813,
+      "sha256": "13d8fdbaa9ec12c74d36d6d67e067ec2d80af3a6ab0c096979b8b499a611ca3f"
+    },
+    {
+      "path": "tools/gen_d3d9_bridge.py",
+      "bytes": 7747,
+      "sha256": "49df2e0e3978ab5c37b901f6a1227acf8d7213b746973abe5544395432a968a8"
+    },
+    {
+      "path": "tools/hookgen.py",
+      "bytes": 4030,
+      "sha256": "3fd36075ce060c06b46bc567f6929a5844b5ef174f8e045dea12244a255cf81c"
+    },
+    {
+      "path": "tools/make_icon.py",
+      "bytes": 4207,
+      "sha256": "f992244b6b9d23f5ba28ceef92270d731f865f1a5ba68d0809be2892a269348e"
+    },
+    {
+      "path": "tools/p3d.py",
+      "bytes": 3977,
+      "sha256": "b046b902236339e10b7c4bb141657c6555795bfd57e6a980985635a1ed9d4f2f"
+    },
+    {
+      "path": "tools/rcf.py",
+      "bytes": 5500,
+      "sha256": "52524d50e2edb5dacb760e3f7422b25c19c4c87de41ca06a8621c21648a80ee9"
+    },
+    {
+      "path": "tools/rcfdiff.py",
+      "bytes": 1768,
+      "sha256": "b6cd1ca9b886c0ac6a0ac3c11ffd63788cabb1ffe27b4b4ffda26ed52c64c3f2"
+    },
+    {
+      "path": "tools/recomp/bisect.sh",
+      "bytes": 2376,
+      "sha256": "d1ed97da5777c34d7c2d12b4b3593522271642142c0eafec87e77da7fe3cd88a"
+    },
+    {
+      "path": "tools/recomp/data_entries.py",
+      "bytes": 3502,
+      "sha256": "712838e623aa2bc25025c0eda0b88f9e54e22e697f35ffc97076969629a3aa15"
+    },
+    {
+      "path": "tools/recomp/recomp.py",
+      "bytes": 80518,
+      "sha256": "c369359a895a3c5531dedae2fda5e33d66066a336feb164af1cdccd72193a241"
     }
-  ],
-  "manifest_self_hash_excluded": true
+  ]
 }
