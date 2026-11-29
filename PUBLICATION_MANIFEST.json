@@ -3,8 +3,8 @@
   "files": [
     {
       "path": ".gitattributes",
-      "bytes": 181,
-      "sha256": "744e61e0a9bb15aec68c0ac00c5d7d7e336e2255c05927842a244a82dacbd820"
+      "bytes": 112,
+      "sha256": "1f7b5b7182d82d72a98b36ab9b915d3deda0b6a2ca00fb345a41cd577c421f7c"
     },
     {
       "path": ".gitignore",
