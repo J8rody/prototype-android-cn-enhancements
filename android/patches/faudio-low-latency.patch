@@ -1,0 +1,93 @@
+--- a/src/FAudio_platform_sdl2.c
++++ b/src/FAudio_platform_sdl2.c
+@@ -64,11 +64,11 @@
+  * ring buffer the device callback drains.
+  */
+ /* The ring holds up to PACED_RING_QUANTA passes; the mixer aims to keep
+- * PACED_TARGET_QUANTA in it (the device takes ~3 at a time on some phones)
++ * the selected target in it (the device takes ~3 at a time on some phones)
+  * and only runs passes back to back when less than one is left.
+  */
+ #define PACED_RING_QUANTA 24
+-#define PACED_TARGET_QUANTA 6
++#include "FAudio_paced_policy.h"
+ 
+ typedef struct PacedMixer
+ {
+@@ -81,6 +81,8 @@
+ 	uint32_t capacity; /* floats */
+ 	uint32_t readPos, fill; /* floats */
+ 	uint32_t periodMs1000; /* quantum period in microseconds */
++	uint32_t targetQuanta, channels;
++	uint32_t maxReadFloats, totalShortReads; /* guarded by lock; never reset by the public stats API */
+ 	int running;
+ } PacedMixer;
+ 
+@@ -138,7 +140,7 @@
+ 	Uint64 period = freq * m->periodMs1000 / 1000000;
+ 	Uint64 due = SDL_GetPerformanceCounter();
+ 	Uint64 step = period;
+-	uint32_t target = PACED_TARGET_QUANTA * m->quantumFloats;
++	Uint64 nextStats = due + freq * 5;
+ 	uint32_t i, w;
+ 
+ 	SDL_SetThreadPriority(SDL_THREAD_PRIORITY_HIGH);
+@@ -147,6 +149,17 @@
+ 	while (m->running)
+ 	{
+ 		Uint64 now = SDL_GetPerformanceCounter();
++		if (now >= nextStats)
++		{
++			uint32_t fill = m->fill, burst = m->maxReadFloats, shorts = m->totalShortReads;
++			nextStats = now + freq * 5;
++			SDL_UnlockMutex(m->lock);
++			SDL_Log("FAudio: paced stats target=%u queue_ms=%.2f max_read_frames=%u short_reads=%u",
++				m->targetQuanta, (double) fill * m->periodMs1000 / (m->quantumFloats * 1000.0),
++				burst / m->channels, shorts);
++			SDL_LockMutex(m->lock);
++			continue;
++		}
+ 		int low = m->fill < m->quantumFloats;
+ 		int room = m->fill + m->quantumFloats <= m->capacity;
+ 		if (!room || (!low && now < due))
+@@ -166,10 +179,7 @@
+ 		 * them) while following the device's clock.
+ 		 */
+ 		{
+-			int64_t error = ((int64_t) m->fill - (int64_t) target) / (int64_t) m->quantumFloats;
+-			int64_t pct = 100 + error * 5;
+-			if (pct < 75) pct = 75;
+-			if (pct > 125) pct = 125;
++			uint32_t pct = FAudio_PacedStepPercent(m->fill, m->quantumFloats, m->targetQuanta);
+ 			step = period * (Uint64) pct / 100;
+ 		}
+ 		SDL_UnlockMutex(m->lock);
+@@ -214,6 +224,8 @@
+ 		m->readPos = (m->readPos + 1 == m->capacity) ? 0 : m->readPos + 1;
+ 	}
+ 	m->fill -= n;
++	if (want > m->maxReadFloats) m->maxReadFloats = want;
++	if (n < want) m->totalShortReads += 1;
+ 	SDL_CondSignal(m->cond);
+ 	SDL_UnlockMutex(m->lock);
+ 	if (n < want)
+@@ -403,6 +415,8 @@
+ 	{
+ 		PacedMixer *m = pacedMixer;
+ 		m->quantumFloats = (uint32_t) have.samples * have.channels;
++		m->channels = have.channels;
++		m->targetQuanta = FAudio_PacedTargetQuanta(SDL_getenv("PROTORE_AUDIO_BUFFER_QUANTA"));
+ 		m->capacity = m->quantumFloats * PACED_RING_QUANTA;
+ 		m->ring = (float*) SDL_calloc(m->capacity, sizeof(float));
+ 		m->periodMs1000 = (uint32_t) ((uint64_t) have.samples * 1000000 / have.freq);
+@@ -410,7 +424,9 @@
+ 		m->cond = SDL_CreateCond();
+ 		m->running = 1;
+ 		m->thread = SDL_CreateThread(FAudio_INTERNAL_PacedThread, "FAudioMix", m);
+-		SDL_Log("FAudio: paced mixer, %d frames per pass", have.samples);
++		SDL_Log("FAudio: paced mixer backend=%s sdl_rate=%d channels=%u quantum=%u target=%u target_ms=%.2f",
++			SDL_GetCurrentAudioDriver(), have.freq, (unsigned int) have.channels, (unsigned int) have.samples,
++			m->targetQuanta, (double) have.samples * m->targetQuanta * 1000.0 / have.freq);
+ 	}
+ #endif
+ 
